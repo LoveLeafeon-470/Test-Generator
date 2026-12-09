@@ -58,7 +58,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.6.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.6.1</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -193,7 +193,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v5.6.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v5.6.1｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -254,7 +254,47 @@ $('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textCo
 $('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');showPage('connect');};
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
 $('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
-$('importQuestionsBtn').onclick=()=>{try{const parsed=JSON.parse($('jsonInput').value);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');parsed.forEach(q=>{if(!q.question)throw Error('questionがない項目があります');addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
+function extractJsonText(raw){
+ let text=String(raw??'').replace(/^\uFEFF/,'').trim();
+ // ChatGPTのコードフェンス・エスケープ用タグを除去
+ text=text.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+ text=text.replace(/^<escape>\s*/i,'').replace(/\s*<\/escape>$/i,'');
+ // HTMLエンティティ（例：&#x20;）を通常の文字へ戻す
+ if(/[&](?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos);/i.test(text)){
+  const decoder=document.createElement('textarea');decoder.innerHTML=text;text=decoder.value;
+ }
+ // コピー時に行末へ混入したバックスラッシュ＋改行を除去
+ text=text.replace(/\\[ \t]*\r?\n/g,'\n').trim();
+ // 前後に説明文があっても、最初のJSON配列/オブジェクトだけを抽出
+ const start=text.search(/[\[{]/);if(start<0)throw Error('JSON配列が見つかりません');
+ const stack=[];let inString=false,escaped=false,end=-1;
+ for(let i=start;i<text.length;i++){
+  const ch=text[i];
+  if(inString){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')inString=false;continue;}
+  if(ch==='"'){inString=true;continue;}
+  if(ch==='['||ch==='{')stack.push(ch);
+  else if(ch===']'||ch==='}'){
+   const expected=ch===']'?'[':'{';
+   if(stack.pop()!==expected)throw Error('JSONの括弧の対応が正しくありません');
+   if(stack.length===0){end=i+1;break;}
+  }
+ }
+ if(end<0)throw Error('JSONの閉じ括弧が見つかりません');
+ return text.slice(start,end);
+}
+$('importQuestionsBtn').onclick=()=>{
+ try{
+  const raw=$('jsonInput').value;
+  const parsed=JSON.parse(extractJsonText(raw));
+  if(!Array.isArray(parsed))throw Error('JSON配列ではありません');
+  if(!parsed.length)throw Error('問題が1問もありません');
+  // 追加前に全項目を検証し、途中まで取り込まれる状態を防ぐ
+  parsed.forEach((q,i)=>{if(!q||typeof q!=='object'||typeof q.question!=='string'||!q.question.trim())throw Error(`${i+1}問目：questionがありません`);});
+  parsed.forEach(q=>addQuestion(q));
+  $('importStatus').textContent=`${parsed.length}問を追加しました`;
+  save();
+ }catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}
+};
 $('copyQuestionsBtn').onclick=async()=>{
  try{await navigator.clipboard.writeText(questionDocText());alert('問題編をコピーしました。Googleドキュメントに貼り付けてください。');}
  catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
