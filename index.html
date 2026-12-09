@@ -5,7 +5,7 @@
 <link rel="icon" href="./favicon.ico" sizes="any"> 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>テスト問題ジェネレーター v5.5.0</title>
+<title>テスト問題ジェネレーター v5.5.1</title>
 <style>
 :root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dfe5ef;--accent:#4057d6;--accent2:#edf0ff;--danger:#b42318;--good:#087443;--shadow:0 8px 28px rgba(24,39,75,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -58,7 +58,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.5.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.5.1</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -193,7 +193,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v5.5.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v5.5.1｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -232,14 +232,14 @@ function makePrompt(){
 }
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function docHeader(){const s=settings();return `${s.testTitle||'テスト'}\n${s.subject}　${s.grade}\n範囲：${s.scope}\n時間：${s.duration}分　満点：${s.total}点`;}
-function separatedBlocks(blocks){return blocks.join('\\n\\n\\n\\n');}
+function separatedBlocks(blocks){return blocks.join('\n\n\n\n');}
 function questionDocText(){
- const blocks=questions.map((q,i)=>`問${i+1}（${q.points}点） ${q.question}${q.choices?`\\n選択肢：${q.choices}`:''}`);
- return `${docHeader()}\\n\\n${separatedBlocks(blocks)}`;
+ const blocks=questions.map((q,i)=>`問${i+1}（${q.points}点） ${q.question}${q.choices?`\n選択肢：${q.choices}`:''}`);
+ return `${docHeader()}\n\n${separatedBlocks(blocks)}`;
 }
 function answerDocText(){
- const blocks=questions.map((q,i)=>`問${i+1}：${q.answer||'未入力'}${q.explanation?`\\n解説：${q.explanation}`:''}`);
- return `${docHeader()}\\n\\n【解答・解説】\\n\\n${separatedBlocks(blocks)}`;
+ const blocks=questions.map((q,i)=>`問${i+1}：${q.answer||'未入力'}${q.explanation?`\n解説：${q.explanation}`:''}`);
+ return `${docHeader()}\n\n【解答・解説】\n\n${separatedBlocks(blocks)}`;
 }
 function save(){const data={id:currentId||uid(),settings:settings(),questions};currentId=data.id;let all=JSON.parse(localStorage.getItem('tg_saved')||'[]');const idx=all.findIndex(x=>x.id===data.id);if(idx>=0)all[idx]=data;else all.unshift(data);localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();$('saveBtn').textContent='保存済み ✓';setTimeout(()=>$('saveBtn').textContent='保存',1300);}
 function renderSaved(){const all=JSON.parse(localStorage.getItem('tg_saved')||'[]');$('savedList').innerHTML=all.length?all.map(x=>`<div class="saveditem"><div><b>${esc(x.settings.testTitle||'名称未設定')}</b><div class="muted">${esc(x.settings.subject||'')} · ${(x.questions||[]).length}問</div></div><div class="qactions"><button class="secondary" data-load="${x.id}">開く</button><button class="danger" data-remove="${x.id}">削除</button></div></div>`).join(''):'保存データはまだありません。';}
