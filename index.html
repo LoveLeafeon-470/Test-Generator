@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TEST GENERATOR v5.2.0</title>
+<title>テスト問題ジェネレーター v5.3.0</title>
 <style>
 :root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dfe5ef;--accent:#4057d6;--accent2:#edf0ff;--danger:#b42318;--good:#087443;--shadow:0 8px 28px rgba(24,39,75,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -56,7 +56,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>TEST GENERATOR <span style="font-size:12px;color:#aebaff">v5.2.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.3.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -74,6 +74,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <button class="menu-link" data-page="connect">✦ ChatGPT連携</button>
 <button class="menu-link" data-page="saved">▣ 保存したテスト</button>
 <button class="menu-link" data-page="feedback">✉ 意見・不具合報告</button>
+<button class="menu-link" data-page="terms">📜 利用規約</button>
 </nav>
 <div class="layout">
 <aside class="sidebar">
@@ -93,6 +94,20 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </section>
 <section class="panel" id="savedPanel">
 <h2>保存したテスト</h2><div id="savedList" class="muted">保存データはまだありません。</div>
+</section>
+<section class="panel" id="termsPanel">
+<h2>利用規約</h2>
+<p class="muted">このアプリを利用する前に、以下の内容を確認してください。</p>
+<h3>1. 問題・解答の正確性について</h3>
+<p>このアプリや、ChatGPTなどのAIを利用して作成した問題・解答・解説は、内容の正確性や完全性を保証するものではありません。誤りや不足が含まれる場合があります。</p>
+<p><strong>テストで100点を取れること、成績が上がること、学習上の成果が得られることを保証するものではありません。</strong> 必ず教科書・授業プリントなどの資料と照らし合わせ、自分で内容を確認してください。</p>
+<h3>2. 丸写し・盗用の禁止</h3>
+<p><strong>他人の著作物や問題、解答、文章などを無断でコピーしたり、自分が作成したものとして提出・公開したりしないでください。</strong> このアプリで作成した内容についても、学校や提出先のルールを守り、必要に応じて自分の言葉で作り直してください。</p>
+<h3>3. 利用上の注意</h3>
+<p>このアプリは学習・テスト作成を補助するためのものです。作成した内容の確認や、利用先のルールに従う責任は利用者自身にあります。</p>
+<h3>4. 規約の変更</h3>
+<p>必要に応じて、この利用規約を変更することがあります。変更後の規約は、このページに掲載した時点から適用されます。</p>
+<p class="muted">最終更新日：2026年12月9日</p>
 </section>
 <section class="panel" id="feedbackPanel">
 <h2>意見・不具合報告</h2>
@@ -154,7 +169,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>TEST GENERATOR v5.2.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v5.3.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -218,7 +233,8 @@ const pageTargets={
  settings:['settingsPanel'],
  connect:['connectPanel'],
  saved:['savedPanel'],
- feedback:['feedbackPanel']
+ feedback:['feedbackPanel'],
+ terms:['termsPanel']
 };
 function showPage(page, updateHash=true){
  if(!pageTargets[page])page='editor';
