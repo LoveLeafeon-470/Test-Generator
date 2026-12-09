@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ja">
+<head>
+ <link rel="icon" type="image/png" sizes="512x512" href="./favicon.png">
+<link rel="icon" href="./favicon.ico" sizes="any"> 
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>テスト問題ジェネレーター v5.4.0</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dfe5ef;--accent:#4057d6;--accent2:#edf0ff;--danger:#b42318;--good:#087443;--shadow:0 8px 28px rgba(24,39,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#172044;color:#fff;padding:22px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;letter-spacing:.04em}header p{margin:3px 0 0;color:#cbd3f7;font-size:13px}
+main{max-width:1180px;margin:22px auto;padding:0 18px 60px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.filebtn{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--accent);color:#fff;font-size:14px}
+button.secondary,.filebtn.secondary{background:#e9edf5;color:#26334d}button.danger{background:#fff0ee;color:var(--danger)}button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:block}.sidebar{display:contents}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px;color:#34405a}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cfd7e5;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:100px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #c8d0ff;border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px}.checks label{font-weight:500;margin:0;display:flex;align-items:center;gap:7px}.checks input{width:auto}
+.muted{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#fff}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.qnum{font-weight:800;color:var(--accent)}.qactions{display:flex;gap:6px;flex-wrap:wrap}
+.qactions button{padding:6px 9px;font-size:12px}.qtext{font-weight:650;white-space:pre-wrap;margin:6px 0 8px}.qmeta{font-size:12px;color:var(--muted)}
+.answer{background:#f7f8fc;border-radius:8px;padding:9px;margin-top:8px;white-space:pre-wrap;font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #cbd3e0;border-radius:12px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}.tab{background:transparent;color:var(--muted);border-radius:8px 8px 0 0}.tab.active{background:var(--accent2);color:var(--accent)}
+.notice{padding:11px 13px;background:#f1f4ff;border-radius:9px;color:#35438e;font-size:13px;margin:10px 0}
+.status{font-size:12px;color:var(--good);min-height:18px}
+.saveditem{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}.saveditem:last-child{border:0}
+.pill{font-size:11px;background:#edf0f6;border-radius:99px;padding:3px 8px;color:#46516a}
+.hidden{display:none!important}
+.page-hidden{display:none!important}
+.app-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.app-shell.menu-top{display:block}
+
+
+.app-menu{position:sticky;top:12px}
+.menu-link{display:block;width:100%;text-align:left;background:transparent;color:#34405a;border:1px solid transparent;margin:3px 0;padding:9px 11px}
+.menu-link.active{background:var(--accent2);color:var(--accent);border-color:#dce1ff}
+
+.timer-display{font-size:34px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-align:center;padding:12px}
+.settings-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:800px){.app-shell{grid-template-columns:1fr}.app-menu{position:static}}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}header{padding:18px}main{margin-top:14px}.grid2{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff;color:#000;font-size:12pt}header,.toolbar,.sidebar,.app-menu,.no-print,.qactions,.status,footer{display:none!important}
+ main{max-width:none;margin:0;padding:0}.layout{display:block}.panel{box-shadow:none;border:0;padding:0;margin:0 0 12px}
+ #questionList{display:block}.qcard{border:0;border-bottom:1px solid #bbb;border-radius:0;padding:8px 0;break-inside:avoid}
+ .answer{background:none;border-top:1px dotted #aaa;border-radius:0}.print-answer{break-before:page}
+}
+</style>
+</head>
+<body>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.4.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<main>
+<div class="toolbar no-print">
+<button id="newBtn">＋ 新しいテスト</button>
+<button id="saveBtn">保存</button>
+<button class="secondary" id="copyQuestionsBtn">問題編をコピー</button>
+ <button class="secondary" id="copyAnswersBtn">解答編をコピー</button>
+<button class="secondary" id="printBtn">印刷 / PDF保存</button>
+<button class="secondary" id="exportBtn">データを書き出す</button>
+<label class="filebtn secondary" style="margin:0">データを読み込む<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+</div>
+<div class="app-shell" id="appShell">
+<nav class="panel app-menu" id="appMenu">
+<h2>メニュー</h2>
+<button class="menu-link active" data-page="editor">▤ テスト編集</button>
+<button class="menu-link" data-page="settings">⚙ 設定</button>
+<button class="menu-link" data-page="connect">✦ ChatGPT連携</button>
+<button class="menu-link" data-page="saved">▣ 保存したテスト</button>
+<button class="menu-link" data-page="feedback">✉ 意見・不具合報告</button>
+<button class="menu-link" data-page="terms">📜 利用規約</button>
+</nav>
+<div class="layout">
+<aside class="sidebar">
+<section class="panel" id="testSetupPanel">
+<h2>テスト設定</h2>
+<label>テスト名</label><input id="testTitle" placeholder="例：化学基礎 定期テスト">
+<div class="grid2"><div><label>教科</label><input id="subject" placeholder="例：化学"></div><div><label>学年</label><input id="grade" placeholder="例：高校1年"></div></div>
+<label>出題範囲</label><textarea id="scope" rows="3" placeholder="例：酸と塩基、中和反応"></textarea>
+<div class="grid2"><div><label>問題数</label><input id="count" type="number" min="1" value="20"></div><div><label>試験時間（分）</label><input id="duration" type="number" min="1" value="50"></div></div>
+<div class="grid2"><div><label>満点</label><input id="total" type="number" min="1" value="100"></div><div><label>難易度</label><select id="difficulty"><option>標準</option><option>基礎</option><option>やや難</option><option>難</option><option>基礎〜応用を混合</option></select></div></div>
+<label>問題形式</label><div class="checks" id="formats">
+<label><input type="checkbox" value="穴埋め" checked>穴埋め</label><label><input type="checkbox" value="選択問題" checked>選択問題</label><label><input type="checkbox" value="正誤問題">正誤問題</label><label><input type="checkbox" value="計算問題" checked>計算問題</label><label><input type="checkbox" value="記述問題">記述問題</label><label><input type="checkbox" value="資料読解">資料読解</label>
+</div>
+<label>追加指示</label><textarea id="instructions" rows="3" placeholder="配点の細かさ、避けたい出題、教科書準拠など"></textarea>
+<div class="notice">資料を使う場合は、ここで作ったプロンプトをChatGPTに渡すとき、教科書・プリントも一緒に添付してね。</div>
+<button id="promptBtn" style="width:100%">生成プロンプトを作る</button>
+</section>
+<section class="panel" id="savedPanel">
+<h2>保存したテスト</h2><div id="savedList" class="muted">保存データはまだありません。</div>
+</section>
+<section class="panel" id="termsPanel">
+<h2>利用規約</h2>
+<p class="muted">このアプリを利用する前に、以下の内容を確認してください。</p>
+<h3>1. 問題・解答の正確性について</h3>
+<p>このアプリや、ChatGPTなどのAIを利用して作成した問題・解答・解説は、内容の正確性や完全性を保証するものではありません。誤りや不足が含まれる場合があります。</p>
+<p><strong>テストで100点を取れること、成績が上がること、学習上の成果が得られることを保証するものではありません。</strong> 必ず教科書・授業プリントなどの資料と照らし合わせ、自分で内容を確認してください。</p>
+<h3>2. 丸写し・盗用の禁止</h3>
+<p><strong>他人の著作物や問題、解答、文章などを無断でコピーしたり、自分が作成したものとして提出・公開したりしないでください。</strong> このアプリで作成した内容についても、学校や提出先のルールを守り、必要に応じて自分の言葉で作り直してください。</p>
+<h3>3. 利用上の注意</h3>
+<p>このアプリは学習・テスト作成を補助するためのものです。作成した内容の確認や、利用先のルールに従う責任は利用者自身にあります。</p>
+<h3>4. 規約の変更</h3>
+<p>必要に応じて、この利用規約を変更することがあります。変更後の規約は、このページに掲載した時点から適用されます。</p>
+<p class="muted">最終更新日：2026年12月9日</p>
+</section>
+<section class="panel" id="feedbackPanel">
+<h2>意見・不具合報告</h2>
+<p class="muted">使っていて気づいた不具合や、追加してほしい機能を記録できます。送信先サーバーは未接続のため、このブラウザ内に保存してコピーする方式です。</p>
+<label>報告の種類</label><select id="feedbackType"><option>不具合</option><option>改善案</option><option>新機能の要望</option><option>その他</option></select>
+<label>タイトル</label><input id="feedbackTitle" placeholder="例：問題の保存時にエラーが出る">
+<label>内容</label><textarea id="feedbackBody" rows="6" placeholder="発生した状況、操作手順、こうなってほしい等を詳しく書いてください"></textarea>
+<div class="row" style="margin-top:12px"><button id="saveFeedbackBtn">報告を保存</button><button class="secondary" id="copyFeedbackBtn">報告内容をコピー</button></div>
+<p class="status" id="feedbackStatus" aria-live="polite"></p>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h3>保存した報告</h3><div id="feedbackList" class="muted">まだ報告はありません。</div>
+</section>
+<section class="panel" id="settingsPanel">
+<h2>表示・操作設定</h2>
+<p class="muted">各メニューは独立した画面として開きます。画面を切り替えても、編集中のテストは保持されます。</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h3>試験終了時の音</h3>
+<label><input type="checkbox" id="soundEnabled" checked style="width:auto"> 終了時に音を鳴らす</label>
+<label>音量</label><input id="soundVolume" type="range" min="0" max="100" value="75">
+<label>音源ファイル（MP3 / WAV / OGG）</label><input id="soundFile" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/*">
+<div class="settings-row" style="margin-top:10px"><button class="secondary" id="previewSoundBtn">音を試聴</button><button class="ghost" id="clearSoundBtn">読み込んだ音源を解除</button></div>
+<p class="muted" id="soundFileName">音源未設定：標準の通知音を使用</p>
+<p class="muted">選んだ音源はこのページを開いている間だけ利用できます。ページを閉じると再読み込みが必要です。</p>
+</section>
+
+</aside>
+<div>
+<section class="panel" id="editor">
+<div class="row"><div><h2 style="margin-bottom:3px">問題一覧</h2><div class="muted" id="summary">0問 · 0点</div></div><div class="no-print row"><button class="secondary" id="addQBtn">＋ 問題を追加</button><button class="ghost" id="answerToggle">解答を表示</button></div></div>
+<div id="questionList"><div class="empty">まだ問題がありません。問題を追加するか、ChatGPTで作成した問題を取り込んでください。</div></div>
+</section>
+<section class="panel" id="timerPanel">
+<div class="row"><h2>試験タイマー</h2><span class="pill">テスト設定の試験時間と連動</span></div>
+<div class="timer-display" id="timerDisplay">50:00</div>
+<div class="row" style="justify-content:center">
+<button id="timerStartBtn">開始</button><button class="secondary" id="timerPauseBtn">一時停止</button><button class="secondary" id="timerResetBtn">リセット</button>
+</div>
+<div class="status" id="timerStatus" style="text-align:center;margin-top:8px"></div>
+</section>
+<section class="panel no-print" id="connectPanel">
+<h2>ChatGPT連携エリア</h2>
+<div class="tabs"><button class="tab active" data-tab="promptPanel">生成プロンプト</button><button class="tab" data-tab="importPanel">生成結果を取り込む</button><button class="tab" data-tab="regenPanel">選択問題の再生成</button></div>
+<div id="promptPanel">
+<p class="muted">設定内容から、ChatGPTに渡す指示文を作成します。資料がある場合はChatGPT側にも添付してください。</p>
+<textarea id="promptOutput" placeholder="「生成プロンプトを作る」を押すとここに表示されます。"></textarea>
+<div class="row"><button id="copyPromptBtn">プロンプトをコピー</button><span class="status" id="promptStatus"></span></div>
+</div>
+<div id="importPanel" class="hidden">
+<p class="muted">ChatGPTの出力をJSON形式で貼り付けると、問題一覧に追加できます。JSON以外の文章はそのままでは自動変換できません。</p>
+<textarea id="jsonInput" rows="8" placeholder='[{"question":"水の化学式を書け。","answer":"H₂O","points":2,"type":"記述"}]'></textarea>
+<div class="row"><button id="importQuestionsBtn">問題を取り込む</button><span class="status" id="importStatus"></span></div>
+</div>
+<div id="regenPanel" class="hidden">
+<p class="muted">問題カードの「再生成プロンプト」から対象を選んでください。ここに差し替え指示を作成します。</p>
+<textarea id="regenOutput" rows="6" placeholder="問題カードのボタンを押すとここに表示されます。"></textarea>
+<button id="copyRegenBtn">再生成プロンプトをコピー</button>
+</div>
+</section>
+</div>
+</div>
+</div>
+<footer>テスト問題ジェネレーター v5.4.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let questions=[],currentId=null,showAnswers=false;
+const fields=['testTitle','subject','grade','scope','count','duration','total','difficulty','instructions'];
+const uid=()=>Math.random().toString(36).slice(2,10);
+function settings(){return Object.fromEntries(fields.map(k=>[k,$(k).value]));}
+function setSettings(s={}){fields.forEach(k=>{if(s[k]!==undefined)$(k).value=s[k]});}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function points(){return questions.reduce((a,q)=>a+(Number(q.points)||0),0);}
+function render(){
+ $('summary').textContent=`${questions.length}問 · ${points()}点`;
+ const list=$('questionList');
+ if(!questions.length){list.innerHTML='<div class="empty">まだ問題がありません。問題を追加するか、ChatGPTで作成した問題を取り込んでください。</div>';return;}
+ list.innerHTML=questions.map((q,i)=>`<article class="qcard" data-id="${q.id}">
+ <div class="qhead"><span class="qnum">問${i+1} <span class="pill">${esc(q.type||'未分類')}</span></span><div class="qactions no-print">
+ <button class="secondary" data-action="edit">編集</button><button class="secondary" data-action="regen">再生成プロンプト</button><button class="danger" data-action="delete">削除</button></div></div>
+ <div class="qtext">${esc(q.question)}</div>
+ ${q.choices?`<div class="qmeta">選択肢：${esc(q.choices)}</div>`:''}
+ <div class="qmeta">${Number(q.points)||0}点</div>
+ ${showAnswers?`<div class="answer"><b>解答：</b>${esc(q.answer||'未入力')}${q.explanation?`<br><b>解説：</b>${esc(q.explanation)}`:''}</div>`:''}
+ </article>`).join('');
+}
+function addQuestion(q={}){questions.push({id:q.id||uid(),type:q.type||'記述',question:q.question||'問題文を入力してください。',choices:q.choices||'',answer:q.answer||'',explanation:q.explanation||'',points:Number(q.points??1)});render();}
+function editQuestion(id){
+ const q=questions.find(x=>x.id===id);if(!q)return;
+ const form=document.createElement('div');form.className='panel';form.style.margin='12px 0';
+ form.innerHTML=`<h3>問題を編集</h3><label>問題形式</label><input id="eType" value="${esc(q.type)}"><label>問題文</label><textarea id="eQuestion">${esc(q.question)}</textarea><label>選択肢（任意）</label><textarea id="eChoices">${esc(q.choices)}</textarea><div class="grid2"><div><label>解答</label><textarea id="eAnswer">${esc(q.answer)}</textarea></div><div><label>解説（任意）</label><textarea id="eExplanation">${esc(q.explanation)}</textarea></div></div><label>配点</label><input id="ePoints" type="number" min="0" value="${Number(q.points)||0}"><div class="row" style="margin-top:12px"><button id="eSave">変更を保存</button><button class="secondary" id="eCancel">キャンセル</button></div>`;
+ const card=document.querySelector(`[data-id="${id}"]`);card.after(form);
+ $('eSave').onclick=()=>{Object.assign(q,{type:$('eType').value,question:$('eQuestion').value,choices:$('eChoices').value,answer:$('eAnswer').value,explanation:$('eExplanation').value,points:Number($('ePoints').value)||0});form.remove();render();};
+ $('eCancel').onclick=()=>form.remove();
+}
+function makePrompt(){
+ const s=settings(),formats=[...document.querySelectorAll('#formats input:checked')].map(x=>x.value);
+ return `あなたは学校の定期テストを作成する専門家です。以下の条件で、正確で採点しやすいテストを作成してください。\n\n【基本条件】\nテスト名：${s.testTitle||'未設定'}\n教科：${s.subject||'未設定'}\n学年：${s.grade||'未設定'}\n出題範囲：${s.scope||'未設定'}\n問題数：${s.count}問\n試験時間：${s.duration}分\n満点：${s.total}点\n難易度：${s.difficulty}\n問題形式：${formats.join('、')||'適切に選択'}\n追加指示：${s.instructions||'特になし'}\n\n【作成ルール】\n・指定範囲から逸脱しない。添付資料がある場合は内容を優先する。\n・問題番号、配点、必要な選択肢を明記する。\n・問題用紙と解答・解説を分ける。\n・計算問題は途中式または採点基準も用意する。\n・合計配点が${s.total}点になるよう調整する。\n・曖昧な設問や複数解釈できる正解を避ける。\n\n【出力形式】\n次のJSON配列だけを出力してください（Markdownのコードフェンス不要）。\n[{"type":"穴埋め/選択/計算/記述など","question":"問題文","choices":"選択肢（不要なら空文字）","answer":"正解","explanation":"解説・採点基準","points":配点}]`;
+}
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function docHeader(){const s=settings();return `${s.testTitle||'テスト'}\n${s.subject}　${s.grade}\n範囲：${s.scope}\n時間：${s.duration}分　満点：${s.total}点`;}
+function separatedBlocks(blocks){return blocks.join('\\n\\n\\n\\n');}
+function questionDocText(){
+ const blocks=questions.map((q,i)=>`問${i+1}（${q.points}点） ${q.question}${q.choices?`\\n選択肢：${q.choices}`:''}`);
+ return `${docHeader()}\\n\\n${separatedBlocks(blocks)}`;
+}
+function answerDocText(){
+ const blocks=questions.map((q,i)=>`問${i+1}：${q.answer||'未入力'}${q.explanation?`\\n解説：${q.explanation}`:''}`);
+ return `${docHeader()}\\n\\n【解答・解説】\\n\\n${separatedBlocks(blocks)}`;
+}
+function save(){const data={id:currentId||uid(),settings:settings(),questions};currentId=data.id;let all=JSON.parse(localStorage.getItem('tg_saved')||'[]');const idx=all.findIndex(x=>x.id===data.id);if(idx>=0)all[idx]=data;else all.unshift(data);localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();$('saveBtn').textContent='保存済み ✓';setTimeout(()=>$('saveBtn').textContent='保存',1300);}
+function renderSaved(){const all=JSON.parse(localStorage.getItem('tg_saved')||'[]');$('savedList').innerHTML=all.length?all.map(x=>`<div class="saveditem"><div><b>${esc(x.settings.testTitle||'名称未設定')}</b><div class="muted">${esc(x.settings.subject||'')} · ${(x.questions||[]).length}問</div></div><div class="qactions"><button class="secondary" data-load="${x.id}">開く</button><button class="danger" data-remove="${x.id}">削除</button></div></div>`).join(''):'保存データはまだありません。';}
+function loadSaved(id){const x=JSON.parse(localStorage.getItem('tg_saved')||'[]').find(x=>x.id===id);if(!x)return;currentId=x.id;setSettings(x.settings);questions=x.questions||[];render();}
+function switchTab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['promptPanel','importPanel','regenPanel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+$('newBtn').onclick=()=>{if(!confirm('現在の内容をクリアして新しいテストを作りますか？未保存の変更は失われます。'))return;currentId=null;setSettings({testTitle:'',subject:'',grade:'',scope:'',count:20,duration:50,total:100,difficulty:'標準',instructions:''});questions=[];render();};
+$('saveBtn').onclick=save;
+$('addQBtn').onclick=()=>addQuestion();
+$('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textContent=showAnswers?'解答を隠す':'解答を表示';render();};
+$('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');};
+$('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
+$('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
+$('importQuestionsBtn').onclick=()=>{try{const parsed=JSON.parse($('jsonInput').value);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');parsed.forEach(q=>{if(!q.question)throw Error('questionがない項目があります');addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
+$('copyQuestionsBtn').onclick=async()=>{
+ try{await navigator.clipboard.writeText(questionDocText());alert('問題編をコピーしました。Googleドキュメントに貼り付けてください。');}
+ catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
+};
+$('copyAnswersBtn').onclick=async()=>{
+ try{await navigator.clipboard.writeText(answerDocText());alert('解答編をコピーしました。Googleドキュメントに貼り付けてください。');}
+ catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
+};
+$('printBtn').onclick=()=>{showAnswers=true;render();window.print();};
+$('exportBtn').onclick=()=>download('test-generator-data.json',JSON.stringify({settings:settings(),questions},null,2),'application/json');
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());setSettings(d.settings||{});questions=d.questions||[];currentId=null;render();alert('読み込みました。');}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
+$('savedList').onclick=e=>{const load=e.target.closest('[data-load]'),del=e.target.closest('[data-remove]');if(load)loadSaved(load.dataset.load);if(del&&confirm('この保存データを削除しますか？')){localStorage.setItem('tg_saved',JSON.stringify(JSON.parse(localStorage.getItem('tg_saved')||'[]').filter(x=>x.id!==del.dataset.remove)));renderSaved();}};
+$('questionList').onclick=e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id,action=btn.dataset.action;if(action==='edit')editQuestion(id);if(action==='delete'&&confirm('この問題を削除しますか？')){questions=questions.filter(q=>q.id!==id);render();}if(action==='regen'){const q=questions.find(x=>x.id===id);$('regenOutput').value=`次の問題だけを、同じ範囲・難易度・配点を保って別の問題に作り直してください。解答と簡単な解説も付けてください。\n\n問題形式：${q.type}\n元の問題：${q.question}\n元の解答：${q.answer}\n配点：${q.points}点\n出力はJSONオブジェクト1つ：{"type":"...","question":"...","choices":"...","answer":"...","explanation":"...","points":${q.points}}`;switchTab('regenPanel');}};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+// 独立画面型メニュー：URLハッシュで画面を切り替える
+const pageTargets={
+ editor:['editor','testSetupPanel','timerPanel'],
+ settings:['settingsPanel'],
+ connect:['connectPanel'],
+ saved:['savedPanel'],
+ feedback:['feedbackPanel'],
+ terms:['termsPanel']
+};
+function showPage(page, updateHash=true){
+ if(!pageTargets[page])page='editor';
+ Object.entries(pageTargets).forEach(([key,ids])=>{
+   ids.forEach(id=>{
+     const el=$(id);
+     if(el)el.classList.toggle('page-hidden',key!==page);
+   });
+ });
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(updateHash && location.hash!=='#'+page)history.pushState({page},'', '#'+page);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+window.addEventListener('popstate',()=>showPage(location.hash.slice(1)||'editor',false));
+// 意見・不具合報告（ブラウザ内に保存）
+function getFeedback(){try{return JSON.parse(localStorage.getItem('tg_feedback')||'[]')}catch(e){return []}}
+function feedbackText(item){return `【${item.type}】${item.title}\n日時：${item.date}\n\n${item.body}`}
+function renderFeedback(){const list=getFeedback();$('feedbackList').innerHTML=list.length?list.map(x=>`<div class="saved-item"><strong>${escapeHtml(x.title)}</strong><div class="muted">${escapeHtml(x.type)} ・ ${escapeHtml(x.date)}</div><p>${escapeHtml(x.body).replace(/\n/g,'<br>')}</p><div class="row"><button class="secondary" data-feedback-copy="${x.id}">コピー</button><button class="ghost" data-feedback-delete="${x.id}">削除</button></div></div>`).join(''):'まだ報告はありません。';}
+$('saveFeedbackBtn').onclick=()=>{const title=$('feedbackTitle').value.trim(),body=$('feedbackBody').value.trim();if(!title||!body){$('feedbackStatus').textContent='タイトルと内容を入力してください。';return;}const list=getFeedback();list.unshift({id:Date.now().toString(),type:$('feedbackType').value,title,body,date:new Date().toLocaleString('ja-JP')});localStorage.setItem('tg_feedback',JSON.stringify(list));$('feedbackTitle').value='';$('feedbackBody').value='';$('feedbackStatus').textContent='このブラウザに保存しました。';renderFeedback();};
+$('copyFeedbackBtn').onclick=async()=>{const item={type:$('feedbackType').value,title:$('feedbackTitle').value.trim()||'（タイトル未入力）',body:$('feedbackBody').value.trim()||'（内容未入力）',date:new Date().toLocaleString('ja-JP')};try{await navigator.clipboard.writeText(feedbackText(item));$('feedbackStatus').textContent='報告内容をコピーしました。';}catch(e){$('feedbackStatus').textContent='コピーできませんでした。ブラウザの権限を確認してください。';}};
+$('feedbackList').onclick=async e=>{const c=e.target.closest('[data-feedback-copy]'),d=e.target.closest('[data-feedback-delete]');if(c){const item=getFeedback().find(x=>x.id===c.dataset.feedbackCopy);if(item)await navigator.clipboard.writeText(feedbackText(item));}if(d){localStorage.setItem('tg_feedback',JSON.stringify(getFeedback().filter(x=>x.id!==d.dataset.feedbackDelete)));renderFeedback();}};
+// カウントダウンタイマーと終了音
+let remaining=50*60, timerInterval=null, loadedAudio=null, audioUrl=null;
+function setTimerDisplay(){
+ const m=Math.floor(remaining/60),s=remaining%60;
+ $('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function playEndSound(){
+ if(!$('soundEnabled').checked)return;
+ const vol=Number($('soundVolume').value)/100;
+ if(loadedAudio){
+   try{loadedAudio.currentTime=0;loadedAudio.volume=vol;loadedAudio.play().catch(()=>fallbackBeep(vol));}
+   catch(e){fallbackBeep(vol);}
+ }else fallbackBeep(vol);
+}
+function fallbackBeep(vol){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  const ctx=new Ctx(), osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type='sine';osc.frequency.value=880;gain.gain.value=Math.max(.001,vol*.18);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();
+  gain.gain.setValueAtTime(Math.max(.001,vol*.18),ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.8);
+  osc.stop(ctx.currentTime+.82);osc.onended=()=>ctx.close();
+ }catch(e){}
+}
+function updateTimerFromSettings(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;remaining=Math.max(1,Number($('duration').value)||50)*60;setTimerDisplay();$('timerStatus').textContent='準備完了';}
+$('timerStartBtn').onclick=()=>{
+ if(remaining<=0)updateTimerFromSettings();
+ if(timerInterval)return;
+ $('timerStatus').textContent='試験中';
+ timerInterval=setInterval(()=>{
+  remaining--;setTimerDisplay();
+  if(remaining<=0){clearInterval(timerInterval);timerInterval=null;$('timerStatus').textContent='試験時間終了';playEndSound();}
+ },1000);
+};
+$('timerPauseBtn').onclick=()=>{if(timerInterval){clearInterval(timerInterval);timerInterval=null;$('timerStatus').textContent='一時停止中';}};
+$('timerResetBtn').onclick=updateTimerFromSettings;
+$('duration').addEventListener('change',updateTimerFromSettings);
+$('soundFile').onchange=e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(audioUrl)URL.revokeObjectURL(audioUrl);
+ audioUrl=URL.createObjectURL(file);loadedAudio=new Audio(audioUrl);
+ $('soundFileName').textContent='読み込み済み：'+file.name;
+};
+$('previewSoundBtn').onclick=()=>{playEndSound();};
+$('clearSoundBtn').onclick=()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;loadedAudio=null;$('soundFile').value='';$('soundFileName').textContent='音源未設定：標準の通知音を使用';};
+updateTimerFromSettings();showPage(location.hash.slice(1)||'editor',false);
+render();renderSaved();renderFeedback();
+</script>
+</body>
+</html>
