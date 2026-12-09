@@ -5,7 +5,7 @@
 <link rel="icon" href="./favicon.ico" sizes="any"> 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>テスト問題ジェネレーター v5.4.0</title>
+<title>テスト問題ジェネレーター v5.5.0</title>
 <style>
 :root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dfe5ef;--accent:#4057d6;--accent2:#edf0ff;--danger:#b42318;--good:#087443;--shadow:0 8px 28px rgba(24,39,75,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -58,11 +58,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.4.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.5.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
 <button id="saveBtn">保存</button>
+ <button class="secondary" id="quickConnectBtn">✦ ChatGPT連携へ</button>
 <button class="secondary" id="copyQuestionsBtn">問題編をコピー</button>
  <button class="secondary" id="copyAnswersBtn">解答編をコピー</button>
 <button class="secondary" id="printBtn">印刷 / PDF保存</button>
@@ -75,6 +76,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <button class="menu-link active" data-page="editor">▤ テスト編集</button>
 <button class="menu-link" data-page="settings">⚙ 設定</button>
 <button class="menu-link" data-page="connect">✦ ChatGPT連携</button>
+ <button class="menu-link" data-page="howto">❔ 使い方</button>
 <button class="menu-link" data-page="saved">▣ 保存したテスト</button>
 <button class="menu-link" data-page="feedback">✉ 意見・不具合報告</button>
 <button class="menu-link" data-page="terms">📜 利用規約</button>
@@ -111,6 +113,25 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <h3>4. 規約の変更</h3>
 <p>必要に応じて、この利用規約を変更することがあります。変更後の規約は、このページに掲載した時点から適用されます。</p>
 <p class="muted">最終更新日：2026年12月9日</p>
+</section>
+<section class="panel page-hidden" id="howtoPanel">
+<h2>使い方</h2>
+<p class="muted">テスト問題ジェネレーターの基本的な使い方をまとめています。</p>
+<h3>1. テストの条件を設定する</h3>
+<p>「テスト編集」画面で、テスト名・教科・学年・出題範囲・問題数・試験時間・満点・難易度・問題形式などを入力します。</p>
+<h3>2. ChatGPT用のプロンプトを作る</h3>
+<p>「生成プロンプトを作る」を押すと、ChatGPT連携ページに移動してプロンプトが作成されます。「プロンプトをコピー」を押してください。</p>
+<h3>3. ChatGPTで問題を作成する</h3>
+<p>ChatGPTにコピーしたプロンプトを貼り付けて送信します。教科書やプリントを使う場合は、ChatGPT側のチャットに資料も添付してください。</p>
+<h3>4. 作成した問題を取り込む</h3>
+<p>ChatGPTにJSON形式で出力してもらい、「生成結果を取り込む」タブに貼り付けて「問題を取り込む」を押します。</p>
+<h3>5. 問題を編集・確認する</h3>
+<p>「テスト編集」画面で問題の編集・削除・追加ができます。「解答を表示」で解答を確認できます。</p>
+<h3>6. 保存・コピー・出力する</h3>
+<p>「保存」でこのブラウザに保存できます。「問題編をコピー」「解答編をコピー」でGoogleドキュメントなどに貼り付けられます。「印刷 / PDF保存」から印刷やPDF化もできます。</p>
+<h3>7. タイマーを使う</h3>
+<p>テスト編集画面の試験タイマーを使います。試験時間はテスト設定と連動します。終了音は「設定」画面で変更できます。</p>
+<div class="notice">このアプリはChatGPTと自動通信しません。プロンプトのコピー、ChatGPTへの貼り付け、生成結果の取り込みは手動で行います。</div>
 </section>
 <section class="panel" id="feedbackPanel">
 <h2>意見・不具合報告</h2>
@@ -172,7 +193,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v5.4.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v5.5.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -226,9 +247,10 @@ function loadSaved(id){const x=JSON.parse(localStorage.getItem('tg_saved')||'[]'
 function switchTab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['promptPanel','importPanel','regenPanel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 $('newBtn').onclick=()=>{if(!confirm('現在の内容をクリアして新しいテストを作りますか？未保存の変更は失われます。'))return;currentId=null;setSettings({testTitle:'',subject:'',grade:'',scope:'',count:20,duration:50,total:100,difficulty:'標準',instructions:''});questions=[];render();};
 $('saveBtn').onclick=save;
+$('quickConnectBtn').onclick=()=>showPage('connect');
 $('addQBtn').onclick=()=>addQuestion();
 $('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textContent=showAnswers?'解答を隠す':'解答を表示';render();};
-$('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');};
+$('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');showPage('connect');};
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
 $('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
 $('importQuestionsBtn').onclick=()=>{try{const parsed=JSON.parse($('jsonInput').value);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');parsed.forEach(q=>{if(!q.question)throw Error('questionがない項目があります');addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
@@ -253,7 +275,8 @@ const pageTargets={
  connect:['connectPanel'],
  saved:['savedPanel'],
  feedback:['feedbackPanel'],
- terms:['termsPanel']
+ terms:['termsPanel'],
+ howto:['howtoPanel']
 };
 function showPage(page, updateHash=true){
  if(!pageTargets[page])page='editor';
