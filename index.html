@@ -5,7 +5,7 @@
 <link rel="icon" href="./favicon.ico" sizes="any"> 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>テスト問題ジェネレーター v5.3.0</title>
+<title>テスト問題ジェネレーター v5.4.0</title>
 <style>
 :root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dfe5ef;--accent:#4057d6;--accent2:#edf0ff;--danger:#b42318;--good:#087443;--shadow:0 8px 28px rgba(24,39,75,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -58,12 +58,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.3.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.4.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
 <button id="saveBtn">保存</button>
-<button class="secondary" id="copyDocBtn">Googleドキュメント用コピー</button>
+<button class="secondary" id="copyQuestionsBtn">問題編をコピー</button>
+ <button class="secondary" id="copyAnswersBtn">解答編をコピー</button>
 <button class="secondary" id="printBtn">印刷 / PDF保存</button>
 <button class="secondary" id="exportBtn">データを書き出す</button>
 <label class="filebtn secondary" style="margin:0">データを読み込む<input id="importFile" type="file" accept=".json,application/json" hidden></label>
@@ -171,7 +172,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v5.3.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v5.4.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -209,7 +210,16 @@ function makePrompt(){
  return `あなたは学校の定期テストを作成する専門家です。以下の条件で、正確で採点しやすいテストを作成してください。\n\n【基本条件】\nテスト名：${s.testTitle||'未設定'}\n教科：${s.subject||'未設定'}\n学年：${s.grade||'未設定'}\n出題範囲：${s.scope||'未設定'}\n問題数：${s.count}問\n試験時間：${s.duration}分\n満点：${s.total}点\n難易度：${s.difficulty}\n問題形式：${formats.join('、')||'適切に選択'}\n追加指示：${s.instructions||'特になし'}\n\n【作成ルール】\n・指定範囲から逸脱しない。添付資料がある場合は内容を優先する。\n・問題番号、配点、必要な選択肢を明記する。\n・問題用紙と解答・解説を分ける。\n・計算問題は途中式または採点基準も用意する。\n・合計配点が${s.total}点になるよう調整する。\n・曖昧な設問や複数解釈できる正解を避ける。\n\n【出力形式】\n次のJSON配列だけを出力してください（Markdownのコードフェンス不要）。\n[{"type":"穴埋め/選択/計算/記述など","question":"問題文","choices":"選択肢（不要なら空文字）","answer":"正解","explanation":"解説・採点基準","points":配点}]`;
 }
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function docText(withAnswers=true){const s=settings();let out=`${s.testTitle||'テスト'}\n${s.subject}　${s.grade}\n範囲：${s.scope}\n時間：${s.duration}分　満点：${s.total}点\n\n`;questions.forEach((q,i)=>{out+=`問${i+1}（${q.points}点） ${q.question}\n`;if(q.choices)out+=`選択肢：${q.choices}\n`;out+='\n';});if(withAnswers){out+='\n【解答・解説】\n';questions.forEach((q,i)=>{out+=`問${i+1}：${q.answer||'未入力'}\n${q.explanation||''}\n`;});}return out;}
+function docHeader(){const s=settings();return `${s.testTitle||'テスト'}\n${s.subject}　${s.grade}\n範囲：${s.scope}\n時間：${s.duration}分　満点：${s.total}点`;}
+function separatedBlocks(blocks){return blocks.join('\\n\\n\\n\\n');}
+function questionDocText(){
+ const blocks=questions.map((q,i)=>`問${i+1}（${q.points}点） ${q.question}${q.choices?`\\n選択肢：${q.choices}`:''}`);
+ return `${docHeader()}\\n\\n${separatedBlocks(blocks)}`;
+}
+function answerDocText(){
+ const blocks=questions.map((q,i)=>`問${i+1}：${q.answer||'未入力'}${q.explanation?`\\n解説：${q.explanation}`:''}`);
+ return `${docHeader()}\\n\\n【解答・解説】\\n\\n${separatedBlocks(blocks)}`;
+}
 function save(){const data={id:currentId||uid(),settings:settings(),questions};currentId=data.id;let all=JSON.parse(localStorage.getItem('tg_saved')||'[]');const idx=all.findIndex(x=>x.id===data.id);if(idx>=0)all[idx]=data;else all.unshift(data);localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();$('saveBtn').textContent='保存済み ✓';setTimeout(()=>$('saveBtn').textContent='保存',1300);}
 function renderSaved(){const all=JSON.parse(localStorage.getItem('tg_saved')||'[]');$('savedList').innerHTML=all.length?all.map(x=>`<div class="saveditem"><div><b>${esc(x.settings.testTitle||'名称未設定')}</b><div class="muted">${esc(x.settings.subject||'')} · ${(x.questions||[]).length}問</div></div><div class="qactions"><button class="secondary" data-load="${x.id}">開く</button><button class="danger" data-remove="${x.id}">削除</button></div></div>`).join(''):'保存データはまだありません。';}
 function loadSaved(id){const x=JSON.parse(localStorage.getItem('tg_saved')||'[]').find(x=>x.id===id);if(!x)return;currentId=x.id;setSettings(x.settings);questions=x.questions||[];render();}
@@ -222,7 +232,14 @@ $('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('prom
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
 $('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
 $('importQuestionsBtn').onclick=()=>{try{const parsed=JSON.parse($('jsonInput').value);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');parsed.forEach(q=>{if(!q.question)throw Error('questionがない項目があります');addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
-$('copyDocBtn').onclick=async()=>{await navigator.clipboard.writeText(docText(true));alert('問題と解答をコピーしました。Googleドキュメントに貼り付けてください。');};
+$('copyQuestionsBtn').onclick=async()=>{
+ try{await navigator.clipboard.writeText(questionDocText());alert('問題編をコピーしました。Googleドキュメントに貼り付けてください。');}
+ catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
+};
+$('copyAnswersBtn').onclick=async()=>{
+ try{await navigator.clipboard.writeText(answerDocText());alert('解答編をコピーしました。Googleドキュメントに貼り付けてください。');}
+ catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
+};
 $('printBtn').onclick=()=>{showAnswers=true;render();window.print();};
 $('exportBtn').onclick=()=>download('test-generator-data.json',JSON.stringify({settings:settings(),questions},null,2),'application/json');
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());setSettings(d.settings||{});questions=d.questions||[];currentId=null;render();alert('読み込みました。');}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
