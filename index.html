@@ -58,7 +58,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.5.2</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v5.6.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -90,7 +90,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <label>出題範囲</label><textarea id="scope" rows="3" placeholder="例：酸と塩基、中和反応"></textarea>
 <div class="grid2"><div><label>問題数</label><input id="count" type="number" min="1" value="20"></div><div><label>試験時間（分）</label><input id="duration" type="number" min="1" value="50"></div></div>
 <div class="grid2"><div><label>満点</label><input id="total" type="number" min="1" value="100"></div><div><label>難易度</label><select id="difficulty"><option>標準</option><option>基礎</option><option>やや難</option><option>難</option><option>基礎〜応用を混合</option></select></div></div>
-<label>問題形式</label><div class="checks" id="formats">
+<div class="row-between"><label>問題形式</label><button type="button" class="secondary small" id="selectAllFormatsBtn">すべて選択</button></div><div class="checks" id="formats">
 <label><input type="checkbox" value="穴埋め" checked>穴埋め</label><label><input type="checkbox" value="選択問題" checked>選択問題</label><label><input type="checkbox" value="正誤問題">正誤問題</label><label><input type="checkbox" value="計算問題" checked>計算問題</label><label><input type="checkbox" value="記述問題">記述問題</label><label><input type="checkbox" value="資料読解">資料読解</label>
 </div>
 <label>追加指示</label><textarea id="instructions" rows="3" placeholder="配点の細かさ、避けたい出題、教科書準拠など"></textarea>
@@ -193,7 +193,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v5.5.2｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v5.6.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -246,6 +246,7 @@ function renderSaved(){const all=JSON.parse(localStorage.getItem('tg_saved')||'[
 function loadSaved(id){const x=JSON.parse(localStorage.getItem('tg_saved')||'[]').find(x=>x.id===id);if(!x)return;currentId=x.id;setSettings(x.settings);questions=x.questions||[];render();}
 function switchTab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['promptPanel','importPanel','regenPanel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 $('newBtn').onclick=()=>{if(!confirm('現在の内容をクリアして新しいテストを作りますか？未保存の変更は失われます。'))return;currentId=null;setSettings({testTitle:'',subject:'',grade:'',scope:'',count:20,duration:50,total:100,difficulty:'標準',instructions:''});questions=[];render();};
+$('selectAllFormatsBtn').onclick=()=>{document.querySelectorAll('#formats input[type="checkbox"]').forEach(box=>box.checked=true);};
 $('saveBtn').onclick=save;
 $('quickConnectBtn').onclick=()=>showPage('connect');
 $('addQBtn').onclick=()=>addQuestion();
