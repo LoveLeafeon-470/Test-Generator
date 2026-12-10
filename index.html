@@ -46,6 +46,11 @@ textarea{min-height:100px;resize:vertical}input:focus,select:focus,textarea:focu
 
 .timer-display{font-size:34px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-align:center;padding:12px}
 .settings-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.header-account{display:flex;align-items:center}.profile-chip{display:flex;align-items:center;gap:10px;background:#2b376b;color:#fff;border:1px solid #53619b;padding:6px 12px 6px 7px;border-radius:999px}.profile-chip img{width:36px;height:36px;object-fit:cover;border-radius:50%;background:#fff}.profile-grid{display:grid;grid-template-columns:140px 1fr;gap:22px;align-items:start}.avatar-preview{width:120px;height:120px;object-fit:cover;border-radius:50%;border:3px solid var(--line);background:#f1f4f8}.auth-box{max-width:520px;margin:12px auto}.auth-box button{width:100%;margin-top:8px}.auth-divider{text-align:center;color:var(--muted);margin:12px}.account-status{display:none;font-size:18px;line-height:1.65;font-weight:700;min-height:0;margin:18px 0 8px;padding:18px 22px;border-radius:16px;scroll-margin-top:28px;box-shadow:0 3px 12px rgba(20,80,40,.10)}
+.account-status.is-success{display:block;color:#14532d;background:#dcfce7;border:1px solid #86efac}
+.account-status.is-error{display:block;color:#991b1b;background:#fee2e2;border:1px solid #fca5a5}
+@media(max-width:600px){.account-status{font-size:16px;padding:15px 16px}}
+@media(max-width:560px){.profile-grid{grid-template-columns:1fr}.avatar-preview{width:96px;height:96px}}
 @media(max-width:800px){.app-shell{grid-template-columns:1fr}.app-menu{position:static}}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}header{padding:18px}main{margin-top:14px}.grid2{grid-template-columns:1fr}}
@@ -58,7 +63,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.0.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="pill" style="background:#2b376b;color:#e8ebff">ローカル保存対応</div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.0.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -78,7 +83,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <button class="menu-link" data-page="connect">✦ ChatGPT連携</button>
  <button class="menu-link" data-page="howto">❔ 使い方</button>
 <button class="menu-link" data-page="saved">▣ 保存したテスト</button>
-<button class="menu-link" data-page="cloud">☁ アカウント・クラウド</button>
+<button class="menu-link" data-page="profile">👤 マイページ</button>
 <button class="menu-link" data-page="feedback">✉ 意見・不具合報告</button>
 <button class="menu-link" data-page="terms">📜 利用規約</button>
 </nav>
@@ -134,65 +139,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <p>テスト編集画面の試験タイマーを使います。試験時間はテスト設定と連動します。終了音は「設定」画面で変更できます。</p>
 <div class="notice">このアプリはChatGPTと自動通信しません。プロンプトのコピー、ChatGPTへの貼り付け、生成結果の取り込みは手動で行います。</div>
 </section>
-<section class="panel page-hidden" id="cloudPanel">
- <h2>アカウント・クラウド同期</h2>
- <div class="notice">ログインすると、保存ボタンを押したテストがクラウドにも保存されます。ローカル保存も引き続き併用します。</div>
- <div id="cloudLoggedOut">
-  <div class="tabs">
-   <button class="tab active" data-auth-tab="login">ログイン</button>
-   <button class="tab" data-auth-tab="signup">新規登録</button>
-  </div>
-  <div id="loginForm">
-   <label>メールアドレス</label><input id="loginEmail" type="email" autocomplete="email" placeholder="メールアドレス">
-   <label>パスワード</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="パスワード">
-   <button id="loginBtn" style="width:100%;margin-top:12px">ログイン</button>
-  </div>
-  <div id="signupForm" class="hidden">
-   <label>ユーザー名</label><input id="signupName" maxlength="40" placeholder="表示する名前">
-   <label>メールアドレス</label><input id="signupEmail" type="email" autocomplete="email" placeholder="メールアドレス">
-   <label>パスワード（8文字以上）</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="パスワード">
-   <button id="signupBtn" style="width:100%;margin-top:12px">アカウントを作成</button>
-  </div>
-  <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
-   <h3>パスワードを忘れた場合</h3>
-   <label>登録メールアドレス</label><input id="resetEmail" type="email" placeholder="メールアドレス">
-   <button class="secondary" id="resetPasswordBtn">再設定メールを送信</button>
-  </div>
- </div>
- <div id="cloudLoggedIn" class="hidden">
-  <div class="row">
-   <div><b id="accountName">ユーザー</b><div class="muted" id="accountEmail"></div></div>
-   <button class="secondary" id="logoutBtn">ログアウト</button>
-  </div>
-  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-  <h3>プロフィール</h3>
-  <label>ユーザー名</label><input id="profileName" maxlength="40" placeholder="ユーザー名">
-  <button class="secondary" id="saveProfileBtn">プロフィールを保存</button>
-  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-  <div class="row"><h3>クラウドに保存したテスト</h3><button class="secondary" id="refreshCloudBtn">更新</button></div>
-  <div id="cloudTestList" class="muted">読み込み中...</div>
-  <div class="notice" id="migrationNotice" style="display:none">
-   このブラウザにクラウド未同期のテストがあります。クラウドへ移行できます。
-   <button id="migrateLocalBtn" style="margin-top:8px">未同期テストをクラウドへ移行</button>
-  </div>
- </div>
-
- <div id="passwordRecoveryForm" class="hidden" style="margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:14px">
-  <h3>新しいパスワードを設定</h3>
-  <label>新しいパスワード（8文字以上）</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="新しいパスワード">
-  <button id="updatePasswordBtn" style="margin-top:10px">パスワードを更新</button>
- </div>
- <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
- <h3>バックアップ・復元</h3>
- <p class="muted">ブラウザ内に保存したテストをJSONファイルとして書き出せます。復元は既存データに追加・更新する方式で、既存データを一括削除しません。</p>
- <div class="row">
-  <button class="secondary" id="backupExportBtn">バックアップを書き出す</button>
-  <label class="filebtn secondary" style="margin:0">バックアップを復元<input id="backupImportFile" type="file" accept=".json,application/json" hidden></label>
- </div>
- <p class="status" id="cloudStatus" aria-live="polite"></p>
- <p class="muted">※クラウド同期にはインターネット接続が必要です。ログイン前・同期失敗時も、通常のローカル保存は利用できます。</p>
-</section>
-
 <section class="panel" id="feedbackPanel">
 <h2>意見・不具合報告</h2>
 <p class="muted">使っていて気づいた不具合や、追加してほしい機能を記録できます。送信先サーバーは未接続のため、このブラウザ内に保存してコピーする方式です。</p>
@@ -219,8 +165,34 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 
 </aside>
 <div>
+<section class="panel page-hidden" id="profilePanel">
+<h2>マイページ</h2>
+<div id="signedOutView" class="auth-box">
+ <p class="muted">ログインすると、プロフィールやテストをアカウントに保存できます。</p>
+ <label>メールアドレス</label><input id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス">
+ <label>パスワード</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）">
+ <button id="emailSignInBtn">ログイン</button><button id="emailSignUpBtn" class="secondary">新規登録</button>
+ <div class="auth-divider">または</div>
+ <button id="googleSignInBtn" class="secondary">Googleでログイン</button>
+ <p class="muted">パスワードを忘れた場合は、登録メールアドレスを入力して再設定メールを送信できます。</p>
+ <button id="resetPasswordBtn" class="ghost">パスワード再設定メールを送る</button>
+</div>
+<div id="recoveryView" class="hidden auth-box">
+ <h3>新しいパスワードを設定</h3><label>新しいパスワード</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="6文字以上">
+ <button id="saveNewPasswordBtn">パスワードを更新</button>
+</div>
+<div id="signedInView" class="hidden">
+ <div class="profile-grid">
+  <div><img id="profileAvatar" class="avatar-preview" alt="プロフィールアイコン"><label for="avatarFile">アイコン画像</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  <div><label>ユーザー名</label><input id="profileName" maxlength="40" placeholder="ユーザー名"><button id="saveProfileBtn">プロフィールを保存</button><p class="muted" id="profileEmail"></p><p class="muted">画像は公開URLで表示されます。個人情報が写った画像は設定しないでください。</p></div>
+ </div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+ <h3>アカウント</h3><p class="muted" id="cloudStatus">クラウド接続を確認中...</p><button id="logoutBtn" class="danger">ログアウト</button>
+</div>
+<p id="accountMessage" class="account-status" aria-live="polite"></p>
+</section>
 <section class="panel" id="editor">
-<div class="row"><div><h2 style="margin-bottom:3px">問題一覧</h2><div class="muted" id="summary">0問 · 0点</div><div class="status" id="editorStatus" aria-live="polite"></div></div><div class="no-print row"><button class="secondary" id="addQBtn">＋ 問題を追加</button><button class="ghost" id="answerToggle">解答を表示</button></div></div>
+<div class="row"><div><h2 style="margin-bottom:3px">問題一覧</h2><div class="muted" id="summary">0問 · 0点</div></div><div class="no-print row"><button class="secondary" id="addQBtn">＋ 問題を追加</button><button class="ghost" id="answerToggle">解答を表示</button></div></div>
 <div id="questionList"><div class="empty">まだ問題がありません。問題を追加するか、ChatGPTで作成した問題を取り込んでください。</div></div>
 </section>
 <section class="panel" id="timerPanel">
@@ -253,18 +225,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v6.0.0｜ローカル保存・Supabaseクラウド同期対応。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v6.0.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://woqdoronypyrofcwuhqb.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_78jkpSsBti4NXV9OGhIdeQ_6oSLX5Ds";
-const cloudClient=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
-let authSession=null;
-let cloudRemoteIds=new Set();
 const $=id=>document.getElementById(id);
 let questions=[],currentId=null,showAnswers=false;
-const answerOverrides=new Map();
 const fields=['testTitle','subject','grade','scope','count','duration','total','difficulty','instructions'];
 const uid=()=>Math.random().toString(36).slice(2,10);
 function settings(){return Object.fromEntries(fields.map(k=>[k,$(k).value]));}
@@ -275,19 +241,15 @@ function render(){
  $('summary').textContent=`${questions.length}問 · ${points()}点`;
  const list=$('questionList');
  if(!questions.length){list.innerHTML='<div class="empty">まだ問題がありません。問題を追加するか、ChatGPTで作成した問題を取り込んでください。</div>';return;}
- list.innerHTML=questions.map((q,i)=>{
-  const visible=answerOverrides.has(q.id)?answerOverrides.get(q.id):showAnswers;
-  return `<article class="qcard" data-id="${esc(q.id)}">
-  <div class="qhead"><span class="qnum">問${i+1} <span class="pill">${esc(q.type||'未分類')}</span></span><div class="qactions no-print">
-  <button class="secondary" data-action="answer">${visible?'解答を隠す':'解答を見る'}</button><button class="secondary" data-action="edit">編集</button><button class="secondary" data-action="regen">再生成プロンプト</button><button class="danger" data-action="delete">削除</button></div></div>
-  <div class="qtext">${esc(q.question)}</div>
-  ${q.choices?`<div class="qmeta">選択肢：${esc(q.choices)}</div>`:''}
-  <div class="qmeta">${Number(q.points)||0}点</div>
-  ${visible?`<div class="answer"><b>解答：</b>${esc(q.answer||'未入力')}${q.explanation?`<br><b>解説：</b>${esc(q.explanation)}`:''}</div>`:''}
-  </article>`;
- }).join('');
+ list.innerHTML=questions.map((q,i)=>`<article class="qcard" data-id="${q.id}">
+ <div class="qhead"><span class="qnum">問${i+1} <span class="pill">${esc(q.type||'未分類')}</span></span><div class="qactions no-print">
+ <button class="secondary" data-action="edit">編集</button><button class="secondary" data-action="regen">再生成プロンプト</button><button class="danger" data-action="delete">削除</button></div></div>
+ <div class="qtext">${esc(q.question)}</div>
+ ${q.choices?`<div class="qmeta">選択肢：${esc(q.choices)}</div>`:''}
+ <div class="qmeta">${Number(q.points)||0}点</div>
+ ${showAnswers?`<div class="answer"><b>解答：</b>${esc(q.answer||'未入力')}${q.explanation?`<br><b>解説：</b>${esc(q.explanation)}`:''}</div>`:''}
+ </article>`).join('');
 }
-
 function addQuestion(q={}){questions.push({id:q.id||uid(),type:q.type||'記述',question:q.question||'問題文を入力してください。',choices:q.choices||'',answer:q.answer||'',explanation:q.explanation||'',points:Number(q.points??1)});render();}
 function editQuestion(id){
  const q=questions.find(x=>x.id===id);if(!q)return;
@@ -312,72 +274,20 @@ function answerDocText(){
  const blocks=questions.map((q,i)=>`問${i+1}：${q.answer||'未入力'}${q.explanation?`\n解説：${q.explanation}`:''}`);
  return `${docHeader()}\n\n【解答・解説】\n\n${separatedBlocks(blocks)}`;
 }
-function save(){const data={id:currentId||uid(),settings:settings(),questions};currentId=data.id;let all=safeSaved();const idx=all.findIndex(x=>String(x.id)===String(data.id));if(idx>=0)all[idx]=data;else all.unshift(data);localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();$('saveBtn').textContent='保存済み ✓';setTimeout(()=>$('saveBtn').textContent='保存',1300);if(authSession)cloudSaveTest(data).catch(err=>cloudStatus('クラウド同期に失敗しました：'+(err?.message||err),true));}
-function renderSaved(){const all=safeSaved();$('savedList').innerHTML=all.length?all.map(x=>`<div class="saveditem"><div><b>${esc(x.settings?.testTitle||'名称未設定')}</b><div class="muted">${esc(x.settings?.subject||'')} · ${(x.questions||[]).length}問</div></div><div class="qactions"><button class="secondary" data-load="${x.id}">開く</button><button class="danger" data-remove="${x.id}">削除</button></div></div>`).join(''):'保存データはまだありません。';}
-function safeSaved(){try{const x=JSON.parse(localStorage.getItem('tg_saved')||'[]');return Array.isArray(x)?x:[];}catch(e){return [];}}
-function loadSaved(id){const x=safeSaved().find(x=>String(x.id)===String(id));if(!x){$('editorStatus').textContent='保存データが見つかりませんでした。';return;}currentId=x.id;setSettings(x.settings||{});questions=Array.isArray(x.questions)?x.questions:[];answerOverrides.clear();showAnswers=false;$('answerToggle').textContent='解答を表示';render();showPage('editor');$('editorStatus').textContent=`「${x.settings?.testTitle||'名称未設定'}」を読み込みました。`;window.scrollTo({top:0,behavior:'smooth'});} 
+function save(){const data={id:currentId||uid(),settings:settings(),questions};currentId=data.id;let all=JSON.parse(localStorage.getItem('tg_saved')||'[]');const idx=all.findIndex(x=>x.id===data.id);if(idx>=0)all[idx]=data;else all.unshift(data);localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();$('saveBtn').textContent='保存済み ✓';setTimeout(()=>$('saveBtn').textContent='保存',1300);}
+function renderSaved(){const all=JSON.parse(localStorage.getItem('tg_saved')||'[]');$('savedList').innerHTML=all.length?all.map(x=>`<div class="saveditem"><div><b>${esc(x.settings.testTitle||'名称未設定')}</b><div class="muted">${esc(x.settings.subject||'')} · ${(x.questions||[]).length}問</div></div><div class="qactions"><button class="secondary" data-load="${x.id}">開く</button><button class="danger" data-remove="${x.id}">削除</button></div></div>`).join(''):'保存データはまだありません。';}
+function loadSaved(id){const x=JSON.parse(localStorage.getItem('tg_saved')||'[]').find(x=>x.id===id);if(!x)return;currentId=x.id;setSettings(x.settings);questions=x.questions||[];render();}
 function switchTab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['promptPanel','importPanel','regenPanel'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
-$('newBtn').onclick=()=>{if(!confirm('現在の内容をクリアして新しいテストを作りますか？未保存の変更は失われます。'))return;currentId=null;setSettings({testTitle:'',subject:'',grade:'',scope:'',count:20,duration:50,total:100,difficulty:'標準',instructions:''});questions=[];answerOverrides.clear();showAnswers=false;$('answerToggle').textContent='解答を表示';render();};
+$('newBtn').onclick=()=>{if(!confirm('現在の内容をクリアして新しいテストを作りますか？未保存の変更は失われます。'))return;currentId=null;setSettings({testTitle:'',subject:'',grade:'',scope:'',count:20,duration:50,total:100,difficulty:'標準',instructions:''});questions=[];render();};
 $('selectAllFormatsBtn').onclick=()=>{document.querySelectorAll('#formats input[type="checkbox"]').forEach(box=>box.checked=true);};
 $('saveBtn').onclick=save;
 $('quickConnectBtn').onclick=()=>showPage('connect');
 $('addQBtn').onclick=()=>addQuestion();
-$('answerToggle').onclick=()=>{showAnswers=!showAnswers;answerOverrides.clear();$('answerToggle').textContent=showAnswers?'解答を隠す':'解答を表示';render();};
+$('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textContent=showAnswers?'解答を隠す':'解答を表示';render();};
 $('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');showPage('connect');};
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
 $('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
-function extractJsonText(raw){
- let text=String(raw??'').replace(/^\uFEFF/,'').trim();
- text=text.replace(/```(?:json)?/gi,'').replace(/```/g,'');
- text=text.replace(/^<escape>\s*/i,'').replace(/\s*<\/escape>$/i,'');
- if(/[&](?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos);/i.test(text)){
-  const decoder=document.createElement('textarea');decoder.innerHTML=text;text=decoder.value;
- }
- text=text.replace(/\\[ \t]*\r?\n/g,'\n').trim();
- for(let start=0;start<text.length;start++){
-  if(text[start]!=='['&&text[start]!=='{')continue;
-  const stack=[];let inString=false,escaped=false;
-  for(let i=start;i<text.length;i++){
-   const ch=text[i];
-   if(inString){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')inString=false;continue;}
-   if(ch==='"'){inString=true;continue;}
-   if(ch==='['||ch==='{')stack.push(ch);
-   else if(ch===']'||ch==='}'){
-    const expected=ch===']'?'[':'{';
-    if(stack.pop()!==expected)break;
-    if(stack.length===0){
-     const candidate=text.slice(start,i+1);
-     try{
-      const value=JSON.parse(candidate);
-      if(Array.isArray(value))return candidate;
-      if(value&&typeof value==='object'&&(Array.isArray(value.questions)||Array.isArray(value.items)))return candidate;
-      if(value&&typeof value==='object'&&typeof value.question==='string')return '['+candidate+']';
-     }catch(e){}
-     break;
-    }
-   }
-  }
- }
- throw Error('有効なJSON配列または問題データが見つかりません。ChatGPTにJSONのみで再出力するよう依頼してください。');
-}
-$('importQuestionsBtn').onclick=()=>{
- try{
-  const raw=$('jsonInput').value;
-  const decoded=JSON.parse(extractJsonText(raw));
-  const parsed=Array.isArray(decoded)?decoded:(Array.isArray(decoded?.questions)?decoded.questions:(Array.isArray(decoded?.items)?decoded.items:null));
-  if(!parsed)throw Error('問題の配列が見つかりません。JSON配列、または questions 配列を含むJSONを貼り付けてください');
-  if(!parsed.length)throw Error('問題が1問もありません');
-  const normalized=parsed.map((q,i)=>{
-   if(!q||typeof q!=='object'||Array.isArray(q))throw Error(`${i+1}問目：問題データの形式が正しくありません`);
-   const question=String(q.question??q.prompt??q.text??'').trim();
-   if(!question)throw Error(`${i+1}問目：問題文がありません`);
-   return {type:String(q.type??q.format??'記述'),question,choices:String(q.choices??q.options??''),answer:String(q.answer??q.correct_answer??''),explanation:String(q.explanation??q.rationale??''),points:Number(q.points??q.score??1)};
-  });
-  normalized.forEach(q=>addQuestion(q));
-  $('importStatus').textContent=`${normalized.length}問を取り込みました。`;
-  save();
- }catch(e){$('importStatus').textContent='取り込み失敗：'+(e?.message||'不明なエラー');console.error('問題取り込みエラー',e);}
-};
+$('importQuestionsBtn').onclick=()=>{try{const parsed=JSON.parse($('jsonInput').value);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');parsed.forEach(q=>{if(!q.question)throw Error('questionがない項目があります');addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
 $('copyQuestionsBtn').onclick=async()=>{
  try{await navigator.clipboard.writeText(questionDocText());alert('問題編をコピーしました。Googleドキュメントに貼り付けてください。');}
  catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
@@ -386,11 +296,11 @@ $('copyAnswersBtn').onclick=async()=>{
  try{await navigator.clipboard.writeText(answerDocText());alert('解答編をコピーしました。Googleドキュメントに貼り付けてください。');}
  catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
 };
-$('printBtn').onclick=()=>{showAnswers=true;answerOverrides.clear();render();window.print();};
+$('printBtn').onclick=()=>{showAnswers=true;render();window.print();};
 $('exportBtn').onclick=()=>download('test-generator-data.json',JSON.stringify({settings:settings(),questions},null,2),'application/json');
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const payload=Array.isArray(d)?{questions:d}:d;if(!payload||!Array.isArray(payload.questions))throw new Error('問題データが見つかりません');setSettings(payload.settings||{});questions=payload.questions;currentId=payload.id||null;answerOverrides.clear();showAnswers=false;render();showPage('editor');$('editorStatus').textContent='ファイルを読み込みました。';}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());setSettings(d.settings||{});questions=d.questions||[];currentId=null;render();alert('読み込みました。');}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
 $('savedList').onclick=e=>{const load=e.target.closest('[data-load]'),del=e.target.closest('[data-remove]');if(load)loadSaved(load.dataset.load);if(del&&confirm('この保存データを削除しますか？')){localStorage.setItem('tg_saved',JSON.stringify(JSON.parse(localStorage.getItem('tg_saved')||'[]').filter(x=>x.id!==del.dataset.remove)));renderSaved();}};
-$('questionList').onclick=e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id,action=btn.dataset.action;if(action==='answer'){const q=questions.find(x=>String(x.id)===String(id));if(q){const visible=answerOverrides.has(q.id)?answerOverrides.get(q.id):showAnswers;answerOverrides.set(q.id,!visible);render();}return;}if(action==='edit')editQuestion(id);if(action==='delete'&&confirm('この問題を削除しますか？')){questions=questions.filter(q=>q.id!==id);render();}if(action==='regen'){const q=questions.find(x=>x.id===id);$('regenOutput').value=`次の問題だけを、同じ範囲・難易度・配点を保って別の問題に作り直してください。解答と簡単な解説も付けてください。\n\n問題形式：${q.type}\n元の問題：${q.question}\n元の解答：${q.answer}\n配点：${q.points}点\n出力はJSONオブジェクト1つ：{"type":"...","question":"...","choices":"...","answer":"...","explanation":"...","points":${q.points}}`;switchTab('regenPanel');}};
+$('questionList').onclick=e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id,action=btn.dataset.action;if(action==='edit')editQuestion(id);if(action==='delete'&&confirm('この問題を削除しますか？')){questions=questions.filter(q=>q.id!==id);render();}if(action==='regen'){const q=questions.find(x=>x.id===id);$('regenOutput').value=`次の問題だけを、同じ範囲・難易度・配点を保って別の問題に作り直してください。解答と簡単な解説も付けてください。\n\n問題形式：${q.type}\n元の問題：${q.question}\n元の解答：${q.answer}\n配点：${q.points}点\n出力はJSONオブジェクト1つ：{"type":"...","question":"...","choices":"...","answer":"...","explanation":"...","points":${q.points}}`;switchTab('regenPanel');}};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 // 独立画面型メニュー：URLハッシュで画面を切り替える
 const pageTargets={
@@ -398,7 +308,6 @@ const pageTargets={
  settings:['settingsPanel'],
  connect:['connectPanel'],
  saved:['savedPanel'],
- cloud:['cloudPanel'],
  feedback:['feedbackPanel'],
  terms:['termsPanel'],
  howto:['howtoPanel']
@@ -424,195 +333,6 @@ function renderFeedback(){const list=getFeedback();$('feedbackList').innerHTML=l
 $('saveFeedbackBtn').onclick=()=>{const title=$('feedbackTitle').value.trim(),body=$('feedbackBody').value.trim();if(!title||!body){$('feedbackStatus').textContent='タイトルと内容を入力してください。';return;}const list=getFeedback();list.unshift({id:Date.now().toString(),type:$('feedbackType').value,title,body,date:new Date().toLocaleString('ja-JP')});localStorage.setItem('tg_feedback',JSON.stringify(list));$('feedbackTitle').value='';$('feedbackBody').value='';$('feedbackStatus').textContent='このブラウザに保存しました。';renderFeedback();};
 $('copyFeedbackBtn').onclick=async()=>{const item={type:$('feedbackType').value,title:$('feedbackTitle').value.trim()||'（タイトル未入力）',body:$('feedbackBody').value.trim()||'（内容未入力）',date:new Date().toLocaleString('ja-JP')};try{await navigator.clipboard.writeText(feedbackText(item));$('feedbackStatus').textContent='報告内容をコピーしました。';}catch(e){$('feedbackStatus').textContent='コピーできませんでした。ブラウザの権限を確認してください。';}};
 $('feedbackList').onclick=async e=>{const c=e.target.closest('[data-feedback-copy]'),d=e.target.closest('[data-feedback-delete]');if(c){const item=getFeedback().find(x=>x.id===c.dataset.feedbackCopy);if(item)await navigator.clipboard.writeText(feedbackText(item));}if(d){localStorage.setItem('tg_feedback',JSON.stringify(getFeedback().filter(x=>x.id!==d.dataset.feedbackDelete)));renderFeedback();}};
-// Supabaseアカウント・クラウド同期
-function cloudStatus(message,isError=false){
- const el=$('cloudStatus');if(!el)return;
- el.textContent=message;el.style.color=isError?'var(--danger)':'var(--good)';
-}
-function authTab(tab){
- document.querySelectorAll('[data-auth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.authTab===tab));
- $('loginForm').classList.toggle('hidden',tab!=='login');
- $('signupForm').classList.toggle('hidden',tab!=='signup');
-}
-document.querySelectorAll('[data-auth-tab]').forEach(b=>b.onclick=()=>authTab(b.dataset.authTab));
-function setAccountUI(session){
- authSession=session;
- $('cloudLoggedOut').classList.toggle('hidden',!!session);
- $('cloudLoggedIn').classList.toggle('hidden',!session);
- if(session){
-  $('accountEmail').textContent=session.user.email||'';
-  loadProfile();
-  renderCloudTests();
- }else{
-  $('accountName').textContent='ユーザー';
-  $('accountEmail').textContent='';
-  $('cloudTestList').textContent='ログインするとクラウド上のテストが表示されます。';
-  $('migrationNotice').style.display='none';
- }
-}
-async function loadProfile(){
- if(!cloudClient||!authSession)return;
- const {data,error}=await cloudClient.from('profiles').select('username').eq('user_id',authSession.user.id).maybeSingle();
- if(error){cloudStatus('プロフィールの読み込みに失敗しました：'+error.message,true);return;}
- const name=data?.username||authSession.user.user_metadata?.username||'ユーザー';
- $('accountName').textContent=name;
- $('profileName').value=name;
-}
-async function cloudSaveTest(data){
- if(!cloudClient||!authSession)return;
- const payload={
-  user_id:authSession.user.id,
-  local_id:String(data.id),
-  title:String(data.settings?.testTitle||'名称未設定').slice(0,200),
-  data:{settings:data.settings||{},questions:Array.isArray(data.questions)?data.questions:[]},
-  updated_at:new Date().toISOString()
- };
- const {error}=await cloudClient.from('tests').upsert(payload,{onConflict:'user_id,local_id'});
- if(error)cloudStatus('ローカル保存は完了しましたが、クラウド同期に失敗しました：'+error.message,true);
- else{cloudStatus('ローカルとクラウドに保存しました。');renderCloudTests();}
-}
-async function renderCloudTests(){
- if(!cloudClient||!authSession)return;
- $('cloudTestList').textContent='読み込み中...';
- const {data,error}=await cloudClient.from('tests').select('local_id,title,updated_at,data').order('updated_at',{ascending:false});
- if(error){$('cloudTestList').textContent='読み込み失敗：'+error.message;cloudStatus('クラウドデータを取得できません。',true);return;}
- const local=safeSaved();
- cloudRemoteIds=new Set(data.map(x=>String(x.local_id)));
- const needsMigration=local.some(x=>!cloudRemoteIds.has(String(x.id))); 
- $('migrationNotice').style.display=needsMigration?'block':'none';
- if(!data.length){$('cloudTestList').textContent='クラウドに保存されたテストはありません。';return;}
- $('cloudTestList').innerHTML=data.map(x=>`<div class="saveditem"><div><b>${esc(x.title||'名称未設定')}</b><div class="muted">${(x.data?.questions||[]).length}問 · ${esc(new Date(x.updated_at).toLocaleString('ja-JP'))}</div></div><div class="qactions"><button class="secondary" data-cloud-load="${esc(x.local_id)}">開く</button><button class="danger" data-cloud-delete="${esc(x.local_id)}">削除</button></div></div>`).join('');
-}
-$('cloudTestList').onclick=async e=>{
- if(!cloudClient||!authSession)return;
- const load=e.target.closest('[data-cloud-load]'),del=e.target.closest('[data-cloud-delete]');
- if(load){
-  const {data,error}=await cloudClient.from('tests').select('local_id,title,data').eq('local_id',load.dataset.cloudLoad).maybeSingle();
-  if(error||!data){cloudStatus('テストを読み込めませんでした。'+(error?.message||''),true);return;}
-  currentId=String(data.local_id);setSettings(data.data?.settings||{});questions=Array.isArray(data.data?.questions)?data.data.questions:[];answerOverrides.clear();showAnswers=false;render();saveLocalOnlyAfterCloudLoad();
-  showPage('editor');cloudStatus('クラウドからテストを読み込みました。');
- }
- if(del&&confirm('このクラウド保存データを削除しますか？')){
-  const {error}=await cloudClient.from('tests').delete().eq('local_id',del.dataset.cloudDelete);
-  if(error)cloudStatus('削除に失敗しました：'+error.message,true);else{cloudStatus('クラウドのテストを削除しました。');renderCloudTests();}
- }
-};
-function saveLocalOnlyAfterCloudLoad(){
- const data={id:currentId,settings:settings(),questions};
- const all=safeSaved();
- const idx=all.findIndex(x=>String(x.id)===String(data.id));if(idx>=0)all[idx]=data;else all.unshift(data);
- localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();
-}
-$('loginBtn').onclick=async()=>{
- if(!cloudClient){cloudStatus('認証サービスを読み込めません。',true);return;}
- const email=$('loginEmail').value.trim(),password=$('loginPassword').value;
- if(!email||!password){cloudStatus('メールアドレスとパスワードを入力してください。',true);return;}
- $('loginBtn').disabled=true;
- const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
- $('loginBtn').disabled=false;
- if(error){cloudStatus('ログインできませんでした：'+error.message,true);return;}
- setAccountUI(data.session);cloudStatus('ログインしました。');
-};
-$('signupBtn').onclick=async()=>{
- if(!cloudClient){cloudStatus('認証サービスを読み込めません。',true);return;}
- const username=$('signupName').value.trim()||'ユーザー',email=$('signupEmail').value.trim(),password=$('signupPassword').value;
- if(!email||password.length<8){cloudStatus('メールアドレスと8文字以上のパスワードを入力してください。',true);return;}
- $('signupBtn').disabled=true;
- const {data,error}=await cloudClient.auth.signUp({email,password,options:{data:{username},emailRedirectTo:location.origin+location.pathname}});
- $('signupBtn').disabled=false;
- if(error){cloudStatus('登録できませんでした：'+error.message,true);return;}
- if(data.session){
-  const {error:profileError}=await cloudClient.from('profiles').upsert({user_id:data.user.id,username});
-  if(profileError)cloudStatus('登録はできましたがプロフィール保存に失敗しました：'+profileError.message,true);
-  setAccountUI(data.session);cloudStatus('アカウントを作成しました。');
- }else cloudStatus('確認メールを送信しました。メール内のリンクから登録を完了してください。');
-};
-$('logoutBtn').onclick=async()=>{
- if(!cloudClient)return;
- const {error}=await cloudClient.auth.signOut();
- if(error){cloudStatus('ログアウトに失敗しました：'+error.message,true);return;}
- setAccountUI(null);cloudStatus('ログアウトしました。');
-};
-$('saveProfileBtn').onclick=async()=>{
- if(!cloudClient||!authSession)return;
- const username=$('profileName').value.trim();
- if(!username){cloudStatus('ユーザー名を入力してください。',true);return;}
- const {error}=await cloudClient.from('profiles').upsert({user_id:authSession.user.id,username,updated_at:new Date().toISOString()});
- if(error)cloudStatus('プロフィールを保存できませんでした：'+error.message,true);
- else{$('accountName').textContent=username;cloudStatus('プロフィールを保存しました。');}
-};
-$('resetPasswordBtn').onclick=async()=>{
- if(!cloudClient){cloudStatus('認証サービスを読み込めません。',true);return;}
- const email=$('resetEmail').value.trim();
- if(!email){cloudStatus('登録メールアドレスを入力してください。',true);return;}
- const {error}=await cloudClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
- if(error)cloudStatus('再設定メールを送信できませんでした：'+error.message,true);
- else cloudStatus('パスワード再設定メールを送信しました。メールを確認してください。');
-};
-$('refreshCloudBtn').onclick=renderCloudTests;
-$('migrateLocalBtn').onclick=async()=>{
- if(!cloudClient||!authSession)return;
- const local=safeSaved().filter(item=>!cloudRemoteIds.has(String(item.id)));
- if(!local.length){cloudStatus('移行が必要なローカルテストはありません。');return;}
- $('migrateLocalBtn').disabled=true;
- for(const item of local){
-  const payload={user_id:authSession.user.id,local_id:String(item.id),title:String(item.settings?.testTitle||'名称未設定').slice(0,200),data:{settings:item.settings||{},questions:item.questions||[]},updated_at:new Date().toISOString()};
-  const {error}=await cloudClient.from('tests').upsert(payload,{onConflict:'user_id,local_id'});
-  if(error){$('migrateLocalBtn').disabled=false;cloudStatus('移行を中断しました：'+error.message,true);return;}
- }
- $('migrateLocalBtn').disabled=false;$('migrationNotice').style.display='none';cloudStatus(`${local.length}件のテストをクラウドへ移行しました。`);renderCloudTests();
-};
-$('backupExportBtn').onclick=()=>{
- const payload={app:'テスト問題ジェネレーター',version:'6.0.0',exportedAt:new Date().toISOString(),savedTests:safeSaved(),current:{id:currentId,settings:settings(),questions}};
- download('test-generator-backup.json',JSON.stringify(payload,null,2),'application/json');
- cloudStatus('バックアップを書き出しました。');
-};
-$('backupImportFile').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const parsed=JSON.parse(await file.text());
-  const incoming=Array.isArray(parsed.savedTests)?[...parsed.savedTests]:(parsed.settings&&Array.isArray(parsed.questions)?[{id:uid(),settings:parsed.settings,questions:parsed.questions}]:[]);
-  if(parsed.current?.settings&&Array.isArray(parsed.current.questions)){const currentItem={id:String(parsed.current.id||uid()),settings:parsed.current.settings,questions:parsed.current.questions};const existing=incoming.findIndex(x=>String(x.id)===currentItem.id);if(existing>=0)incoming[existing]=currentItem;else incoming.unshift(currentItem);}
-  if(!incoming.length)throw new Error('対応しているバックアップ形式ではありません。');
-  const all=safeSaved();
-  for(const item of incoming){
-   if(!item.settings||!Array.isArray(item.questions))continue;
-   const id=String(item.id||uid()),normalized={id,settings:item.settings,questions:item.questions};
-   const idx=all.findIndex(x=>x.id===id);if(idx>=0)all[idx]=normalized;else all.unshift(normalized);
-  }
-  localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();cloudStatus(`${incoming.length}件のバックアップデータを復元しました。必要ならログイン後にクラウドへ移行してください。`);
- }catch(err){cloudStatus('復元できませんでした：'+err.message,true);}
- e.target.value='';
-};
-let recoveryMode=false;
-$('updatePasswordBtn').onclick=async()=>{
- const password=$('newPassword').value;
- if(password.length<8){cloudStatus('パスワードは8文字以上にしてください。',true);return;}
- if(!cloudClient){cloudStatus('認証サービスを読み込めませんでした。ページを再読み込みしてください。',true);return;}
- $('updatePasswordBtn').disabled=true;
- const {error}=await cloudClient.auth.updateUser({password});
- $('updatePasswordBtn').disabled=false;
- if(error){cloudStatus('パスワードを更新できませんでした：'+error.message,true);return;}
- recoveryMode=false;$('passwordRecoveryForm').classList.add('hidden');$('newPassword').value='';
- cloudStatus('パスワードを更新しました。新しいパスワードでログインできます。');
-};
-if(cloudClient){
- cloudClient.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){
-   recoveryMode=true;showPage('cloud');$('cloudLoggedOut').classList.add('hidden');$('cloudLoggedIn').classList.add('hidden');$('passwordRecoveryForm').classList.remove('hidden');cloudStatus('新しいパスワードを設定してください。');return;
-  }
-  if(!recoveryMode){setAccountUI(session);$('passwordRecoveryForm').classList.add('hidden');}
- });
- cloudClient.auth.getSession().then(({data,error})=>{
-  if(error)cloudStatus('ログイン状態を確認できませんでした：'+error.message,true);
-  else if(!recoveryMode)setAccountUI(data.session);
- });
-}else{
- cloudStatus('Supabaseのライブラリを読み込めませんでした。インターネット接続を確認して再読み込みしてください。',true);
- $('cloudLoggedOut').classList.remove('hidden');$('cloudLoggedIn').classList.add('hidden');
-}
-
-
 // カウントダウンタイマーと終了音
 let remaining=50*60, timerInterval=null, loadedAudio=null, audioUrl=null;
 function setTimerDisplay(){
@@ -662,5 +382,59 @@ $('clearSoundBtn').onclick=()=>{if(audioUrl)URL.revokeObjectURL(audioUrl);audioU
 updateTimerFromSettings();showPage(location.hash.slice(1)||'editor',false);
 render();renderSaved();renderFeedback();
 </script>
+
+<script>
+// v6.0.0 account and profile layer
+const SUPABASE_URL = 'https://woqdoronypyrofcwuhqb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_78jkpSsBti4NXV9OGhIdeQ_6oSLX5Ds';
+let sb = null, activeUser = null, profileAvatarUrl = '';
+const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E";
+function accountMessage(t, bad=false){
+ const el=$('accountMessage');
+ if(!el)return;
+ el.textContent=t;
+ el.classList.toggle('is-error',!!bad);
+ el.classList.toggle('is-success',!bad);
+ el.setAttribute('role',bad?'alert':'status');
+ // メール送信完了メッセージまで画面を移動して、見落としにくくする
+ if(!bad && (t.includes('確認メールを送信しました') || t.includes('再設定メールを送信しました'))){
+  requestAnimationFrame(()=>el.scrollIntoView({behavior:'smooth',block:'center'}));
+ }
+}
+function syncHeaderProfile(){ $('headerAvatar').src=profileAvatarUrl||defaultAvatar; $('profileAvatar').src=profileAvatarUrl||defaultAvatar; $('headerUserName').textContent=activeUser?($('profileName').value||activeUser.email?.split('@')[0]||'マイページ'):'ログイン'; }
+async function loadProfile(){
+ if(!activeUser)return;
+ const {data,error}=await sb.from('profiles').select('username,avatar_url').eq('user_id',activeUser.id).maybeSingle();
+ if(error)throw error;
+ if(data){$('profileName').value=data.username||'';profileAvatarUrl=data.avatar_url||'';}
+ else {const username=activeUser.user_metadata?.full_name||activeUser.email?.split('@')[0]||'ユーザー';const {error:insertError}=await sb.from('profiles').upsert({user_id:activeUser.id,username},{onConflict:'user_id'});if(insertError)throw insertError;$('profileName').value=username;profileAvatarUrl='';}
+ $('profileEmail').textContent=activeUser.email||'';syncHeaderProfile();
+}
+async function onAuthChanged(user){
+ activeUser=user||null;$('signedOutView').classList.toggle('hidden',!!activeUser);$('signedInView').classList.toggle('hidden',!activeUser);
+ if(activeUser){try{await loadProfile();$('cloudStatus').textContent='ログイン済み。プロフィールはクラウドに保存されます。';}catch(e){accountMessage('プロフィール読み込みエラー：'+e.message,true);}}
+ else {profileAvatarUrl='';$('profileName').value='';$('profileEmail').textContent='';syncHeaderProfile();}
+}
+async function initAccount(){
+ if(!window.supabase?.createClient){accountMessage('認証ライブラリを読み込めません。ネット接続を確認してください。',true);return;}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{session},error}=await sb.auth.getSession();if(error)accountMessage(error.message,true);await onAuthChanged(session?.user||null);
+ sb.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{onAuthChanged(session?.user||null);if(event==='PASSWORD_RECOVERY'){$('recoveryView').classList.remove('hidden');showPage('profile');}},0);});
+}
+$('headerProfileBtn').onclick=()=>showPage('profile');
+pageTargets.profile=['profilePanel'];
+const originalShowPage=showPage;
+showPage=function(page,updateHash=true){originalShowPage(page,updateHash);};
+$('emailSignInBtn').onclick=async()=>{try{const {error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)throw error;accountMessage('ログインしました。');}catch(e){accountMessage(e.message,true);}};
+$('emailSignUpBtn').onclick=async()=>{try{const {data,error}=await sb.auth.signUp({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)throw error;accountMessage(data.session?'アカウントを作成しました。':'確認メールを送信しました。受信トレイを確認し、メール内のリンクを開いて登録を完了してください。');}catch(e){accountMessage(e.message,true);}};
+$('googleSignInBtn').onclick=async()=>{try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){accountMessage(e.message,true);}};
+$('resetPasswordBtn').onclick=async()=>{try{const email=$('authEmail').value.trim();if(!email)throw Error('先にメールアドレスを入力してください。');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'#profile'});if(error)throw error;accountMessage('パスワード再設定メールを送信しました。');}catch(e){accountMessage(e.message,true);}};
+$('saveProfileBtn').onclick=async()=>{try{if(!activeUser)throw Error('ログインしてください。');const username=$('profileName').value.trim();if(!username)throw Error('ユーザー名を入力してください。');const {error}=await sb.from('profiles').upsert({user_id:activeUser.id,username,avatar_url:profileAvatarUrl||null},{onConflict:'user_id'});if(error)throw error;syncHeaderProfile();accountMessage('プロフィールを保存しました。');}catch(e){accountMessage(e.message,true);}};
+$('avatarFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!activeUser)throw Error('ログインしてください。');if(file.size>3*1024*1024)throw Error('画像は3MB以下にしてください。');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('JPEG・PNG・WebP画像を選択してください。');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=activeUser.id+'/avatar.'+ext;const {error}=await sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;const {data}=sb.storage.from('avatars').getPublicUrl(path);profileAvatarUrl=data.publicUrl+'?v='+Date.now();const {error:saveError}=await sb.from('profiles').upsert({user_id:activeUser.id,username:$('profileName').value.trim()||'ユーザー',avatar_url:profileAvatarUrl},{onConflict:'user_id'});if(saveError)throw saveError;syncHeaderProfile();accountMessage('アイコンを更新しました。');}catch(err){accountMessage(err.message,true);}finally{e.target.value='';}};
+$('saveNewPasswordBtn').onclick=async()=>{try{const password=$('newPassword').value;if(password.length<6)throw Error('パスワードは6文字以上にしてください。');const {error}=await sb.auth.updateUser({password});if(error)throw error;$('newPassword').value='';$('recoveryView').classList.add('hidden');accountMessage('パスワードを更新しました。');}catch(e){accountMessage(e.message,true);}};
+$('logoutBtn').onclick=async()=>{try{const {error}=await sb.auth.signOut();if(error)throw error;accountMessage('ログアウトしました。');}catch(e){accountMessage(e.message,true);}};
+initAccount().catch(e=>accountMessage(e.message,true));
+</script>
+
 </body>
 </html>
