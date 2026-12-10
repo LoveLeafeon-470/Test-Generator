@@ -251,8 +251,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
  <label>メールアドレス</label><input id="authEmail" type="email" autocomplete="email" placeholder="メールアドレス">
  <label>パスワード</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）">
  <button id="emailSignInBtn">ログイン</button><button id="emailSignUpBtn" class="secondary">新規登録</button>
- <div class="auth-divider">または</div>
- <button id="googleSignInBtn" class="secondary">Googleでログイン</button>
  <p class="muted">パスワードを忘れた場合は、登録メールアドレスを入力して再設定メールを送信できます。</p>
  <button id="resetPasswordBtn" class="ghost">パスワード再設定メールを送る</button>
 </div>
@@ -507,7 +505,6 @@ const originalShowPage=showPage;
 showPage=function(page,updateHash=true){originalShowPage(page,updateHash);};
 $('emailSignInBtn').onclick=async()=>{try{const {error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)throw error;accountMessage('ログインしました。');}catch(e){accountMessage(e.message,true);}};
 $('emailSignUpBtn').onclick=async()=>{try{const {data,error}=await sb.auth.signUp({email:$('authEmail').value.trim(),password:$('authPassword').value});if(error)throw error;accountMessage(data.session?'アカウントを作成しました。':'確認メールを送信しました。受信トレイを確認し、メール内のリンクを開いて登録を完了してください。');}catch(e){accountMessage(e.message,true);}};
-$('googleSignInBtn').onclick=async()=>{try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(e){accountMessage(e.message,true);}};
 $('resetPasswordBtn').onclick=async()=>{try{const email=$('authEmail').value.trim();if(!email)throw Error('先にメールアドレスを入力してください。');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'#profile'});if(error)throw error;accountMessage('パスワード再設定メールを送信しました。');}catch(e){accountMessage(e.message,true);}};
 $('saveProfileBtn').onclick=async()=>{try{if(!activeUser)throw Error('ログインしてください。');const username=$('profileName').value.trim();if(!username)throw Error('ユーザー名を入力してください。');const {error}=await sb.from('profiles').upsert({user_id:activeUser.id,username,avatar_url:profileAvatarUrl||null},{onConflict:'user_id'});if(error)throw error;syncHeaderProfile();accountMessage('プロフィールを保存しました。');}catch(e){accountMessage(e.message,true);}};
 $('avatarFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!activeUser)throw Error('ログインしてください。');if(file.size>3*1024*1024)throw Error('画像は3MB以下にしてください。');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('JPEG・PNG・WebP画像を選択してください。');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=activeUser.id+'/avatar.'+ext;const {error}=await sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;const {data}=sb.storage.from('avatars').getPublicUrl(path);profileAvatarUrl=data.publicUrl+'?v='+Date.now();const {error:saveError}=await sb.from('profiles').upsert({user_id:activeUser.id,username:$('profileName').value.trim()||'ユーザー',avatar_url:profileAvatarUrl},{onConflict:'user_id'});if(saveError)throw saveError;syncHeaderProfile();accountMessage('アイコンを更新しました。');}catch(err){accountMessage(err.message,true);}finally{e.target.value='';}};
@@ -525,8 +522,24 @@ initAccount().catch(e=>accountMessage(e.message,true));
  const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').replace(/[。、．，,]/g,'').toLowerCase();
  function splitChoices(raw){
   if(Array.isArray(raw)) return raw.map((x,i)=>({key:String.fromCharCode(65+i),label:String(x)}));
-  return String(raw||'').split(/\n|;|；/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{
-   const m=x.match(/^([A-D1-4])[\s.．:：、)）-]+(.*)$/i);
+  const source=String(raw||'').trim();
+  if(!source)return [];
+  // 改行・セミコロン区切りに加え、「ア：… イ：…」のような同一行の日本語ラベルも認識
+  const marker=/([ア-ン]|[A-D]|[1-9]|[①-⑩])[\s.．:：、)）-]+/g;
+  const matches=[...source.matchAll(marker)];
+  if(matches.length>=2){
+   const parsed=[];
+   for(let i=0;i<matches.length;i++){
+    const start=matches[i].index;
+    const labelStart=start+matches[i][0].length;
+    const end=i+1<matches.length?matches[i+1].index:source.length;
+    const label=source.slice(labelStart,end).trim().replace(/[、,;；\s　]+$/,'');
+    if(label)parsed.push({key:matches[i][1].toUpperCase(),label});
+   }
+   if(parsed.length>=2)return parsed;
+  }
+  return source.split(/\\n|;|；/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{
+   const m=x.match(/^([ア-ンA-D1-9①-⑩])[\s.．:：、)）-]+(.*)$/i);
    return m?{key:m[1].toUpperCase(),label:m[2].trim()}:{key:String.fromCharCode(65+i),label:x};
   });
  }
