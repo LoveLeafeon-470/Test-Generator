@@ -560,6 +560,10 @@ initAccount().catch(e=>accountMessage(e.message,true));
  function answerIsCorrect(q,answer){
   if(answer===undefined||answer===null||answer===''||(Array.isArray(answer)&&!answer.length))return false;
   let key=String(q.answer??'').trim();
+  // 正解欄が「イ：意志」「A. 推量」のようにラベル＋説明で保存されていても、
+  // 選択肢のラジオ値（イ / A）と比較できるようにラベルを取り出す。
+  const answerLabel=key.match(/^([ア-ン]|[A-D]|[1-9]|[①-⑩])\s*[：:.．、)）-]/);
+  if(answerLabel)key=answerLabel[1].toUpperCase();
   if(typeOf(q)==='tf'){
    const k=norm(key);
    if(['true','正','正しい','○','まる','o'].includes(k))key='○';
@@ -582,8 +586,11 @@ initAccount().catch(e=>accountMessage(e.message,true));
    const n1=Number(String(answer).replace(/,/g,'')),n2=Number(String(key).replace(/,/g,''));
    return Number.isFinite(n1)&&Number.isFinite(n2)&&Math.abs(n1-n2)<1e-9;
   }
-  const opt=splitChoices(q.choices).find(c=>norm(c.key)===a||norm(c.label)===a);
-  return a===k || (!!opt && (norm(opt.key)===k||norm(opt.label)===k));
+  const opts=splitChoices(q.choices);
+  const opt=opts.find(c=>norm(c.key)===a||norm(c.label)===a);
+  const expectedOpt=opts.find(c=>norm(c.key)===k||norm(c.label)===k);
+  return a===k || (!!opt && (norm(opt.key)===k||norm(opt.label)===k)) ||
+         (!!expectedOpt && !!opt && norm(expectedOpt.key)===norm(opt.key));
  }
  function startExam(onlyWrong=false){
   if(!questions.length){alert('受験する問題がありません。先に問題を作成してください。');return;}
