@@ -60,6 +60,28 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
  #questionList{display:block}.qcard{border:0;border-bottom:1px solid #bbb;border-radius:0;padding:8px 0;break-inside:avoid}
  .answer{background:none;border-top:1px dotted #aaa;border-radius:0}.print-answer{break-before:page}
 }
+
+/* 受験モード */
+.exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px}
+.exam-question{font-size:1.15rem;line-height:1.8;white-space:pre-wrap;margin:18px 0}
+.exam-option{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;cursor:pointer}
+.exam-option:has(input:checked){border-color:var(--primary);background:var(--soft)}
+.exam-option input{width:auto;margin-top:4px}
+.exam-nav-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.exam-nav-grid button{padding:8px 3px}
+.exam-nav-grid button.answered{background:#dcfce7;color:#166534;border-color:#86efac}
+.exam-nav-grid button.current{outline:2px solid var(--primary)}
+.exam-progress{height:9px;background:var(--line);border-radius:20px;overflow:hidden}
+.exam-progress>div{height:100%;background:var(--primary);width:0;transition:width .2s}
+.exam-result-score{font-size:2.6rem;font-weight:800;text-align:center;margin:10px}
+.exam-result-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.exam-review-item{border-bottom:1px solid var(--line);padding:14px 0}
+.exam-review-item:last-child{border:0}
+.exam-feedback{padding:12px;border-radius:10px;background:var(--soft);margin-top:12px}
+.exam-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}
+.exam-small{font-size:.88rem;color:var(--muted)}
+@media(max-width:760px){.exam-layout{grid-template-columns:1fr}.exam-nav-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -68,6 +90,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
 <button id="saveBtn">保存</button>
+<button id="startExamBtn" class="secondary">▶ このテストを受験</button>
  <button class="secondary" id="quickConnectBtn">✦ ChatGPT連携へ</button>
 <button class="secondary" id="copyQuestionsBtn">問題編をコピー</button>
  <button class="secondary" id="copyAnswersBtn">解答編をコピー</button>
@@ -83,6 +106,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <button class="menu-link" data-page="connect">✦ ChatGPT連携</button>
  <button class="menu-link" data-page="howto">❔ 使い方</button>
 <button class="menu-link" data-page="saved">▣ 保存したテスト</button>
+<button class="menu-link" data-page="exam">✎ 受験・復習</button>
 <button class="menu-link" data-page="profile">👤 マイページ</button>
 <button class="menu-link" data-page="feedback">✉ 意見・不具合報告</button>
 <button class="menu-link" data-page="terms">📜 利用規約</button>
@@ -165,6 +189,61 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 
 </aside>
 <div>
+
+<section class="panel page-hidden" id="examPanel">
+ <div id="examStartView">
+  <h2>テスト受験</h2>
+  <p class="muted">編集中のテストをブラウザ上で受験できます。開始前に問題・正解・配点を確認してください。</p>
+  <div class="grid2">
+   <div><label>制限時間</label><select id="examTimeMode"><option value="setting">テスト設定の時間を使う</option><option value="none">時間制限なし</option></select></div>
+   <div><label>解説の表示</label><select id="examFeedbackMode"><option value="after">各問題の回答後に表示</option><option value="end">テスト終了後に表示</option></select></div>
+  </div>
+  <div class="notice" id="examReadyInfo">問題を確認しています...</div>
+  <button id="beginExamBtn">受験を開始する</button>
+ </div>
+ <div id="examTakeView" class="hidden">
+  <div class="row-between"><div><strong id="examTitleLabel">テスト</strong><div class="exam-small" id="examCountLabel"></div></div><div class="pill" id="examClock">--:--</div></div>
+  <div class="exam-progress" style="margin:12px 0"><div id="examProgressBar"></div></div>
+  <div class="exam-layout">
+   <div>
+    <div class="muted" id="examQuestionNumber"></div>
+    <div class="exam-question" id="examQuestionText"></div>
+    <div id="examAnswerArea"></div>
+    <div class="exam-feedback hidden" id="examLiveFeedback"></div>
+    <div class="exam-actions">
+     <button class="secondary" id="examPrevBtn">前の問題</button>
+     <button id="examNextBtn">次の問題</button>
+    </div>
+   </div>
+   <aside class="exam-result-card">
+    <strong>問題一覧</strong>
+    <p class="exam-small">回答済みの問題は緑色になります。</p>
+    <div class="exam-nav-grid" id="examNavGrid"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="exam-small" id="examAnsweredCount"></div>
+    <button class="danger" style="width:100%;margin-top:12px" id="finishExamBtn">テストを終了して採点</button>
+   </aside>
+  </div>
+ </div>
+ <div id="examResultView" class="hidden">
+  <h2>テスト結果</h2>
+  <div class="exam-result-card">
+   <div class="exam-result-score" id="examScore">--点</div>
+   <div class="muted" style="text-align:center" id="examScoreDetail"></div>
+   <div class="exam-progress" style="margin-top:14px"><div id="examResultBar"></div></div>
+  </div>
+  <div class="row" style="justify-content:center;flex-wrap:wrap">
+   <button id="retryWrongBtn" class="secondary">間違えた問題を再挑戦</button>
+   <button id="retryAllBtn" class="secondary">もう一度受験</button>
+   <button id="saveResultBtn">結果を保存</button>
+  </div>
+  <h3 style="margin-top:24px">採点・解説</h3>
+  <div id="examReviewList"></div>
+  <h3>過去の受験結果</h3>
+  <div id="examHistoryList" class="muted"></div>
+ </div>
+</section>
+
 <section class="panel page-hidden" id="profilePanel">
 <h2>マイページ</h2>
 <div id="signedOutView" class="auth-box">
@@ -308,6 +387,7 @@ const pageTargets={
  settings:['settingsPanel'],
  connect:['connectPanel'],
  saved:['savedPanel'],
+ exam:['examPanel'],
  feedback:['feedbackPanel'],
  terms:['termsPanel'],
  howto:['howtoPanel']
@@ -329,7 +409,7 @@ window.addEventListener('popstate',()=>showPage(location.hash.slice(1)||'editor'
 // 意見・不具合報告（ブラウザ内に保存）
 function getFeedback(){try{return JSON.parse(localStorage.getItem('tg_feedback')||'[]')}catch(e){return []}}
 function feedbackText(item){return `【${item.type}】${item.title}\n日時：${item.date}\n\n${item.body}`}
-function renderFeedback(){const list=getFeedback();$('feedbackList').innerHTML=list.length?list.map(x=>`<div class="saved-item"><strong>${escapeHtml(x.title)}</strong><div class="muted">${escapeHtml(x.type)} ・ ${escapeHtml(x.date)}</div><p>${escapeHtml(x.body).replace(/\n/g,'<br>')}</p><div class="row"><button class="secondary" data-feedback-copy="${x.id}">コピー</button><button class="ghost" data-feedback-delete="${x.id}">削除</button></div></div>`).join(''):'まだ報告はありません。';}
+function renderFeedback(){const list=getFeedback();$('feedbackList').innerHTML=list.length?list.map(x=>`<div class="saved-item"><strong>${esc(x.title)}</strong><div class="muted">${esc(x.type)} ・ ${esc(x.date)}</div><p>${esc(x.body).replace(/\n/g,'<br>')}</p><div class="row"><button class="secondary" data-feedback-copy="${x.id}">コピー</button><button class="ghost" data-feedback-delete="${x.id}">削除</button></div></div>`).join(''):'まだ報告はありません。';}
 $('saveFeedbackBtn').onclick=()=>{const title=$('feedbackTitle').value.trim(),body=$('feedbackBody').value.trim();if(!title||!body){$('feedbackStatus').textContent='タイトルと内容を入力してください。';return;}const list=getFeedback();list.unshift({id:Date.now().toString(),type:$('feedbackType').value,title,body,date:new Date().toLocaleString('ja-JP')});localStorage.setItem('tg_feedback',JSON.stringify(list));$('feedbackTitle').value='';$('feedbackBody').value='';$('feedbackStatus').textContent='このブラウザに保存しました。';renderFeedback();};
 $('copyFeedbackBtn').onclick=async()=>{const item={type:$('feedbackType').value,title:$('feedbackTitle').value.trim()||'（タイトル未入力）',body:$('feedbackBody').value.trim()||'（内容未入力）',date:new Date().toLocaleString('ja-JP')};try{await navigator.clipboard.writeText(feedbackText(item));$('feedbackStatus').textContent='報告内容をコピーしました。';}catch(e){$('feedbackStatus').textContent='コピーできませんでした。ブラウザの権限を確認してください。';}};
 $('feedbackList').onclick=async e=>{const c=e.target.closest('[data-feedback-copy]'),d=e.target.closest('[data-feedback-delete]');if(c){const item=getFeedback().find(x=>x.id===c.dataset.feedbackCopy);if(item)await navigator.clipboard.writeText(feedbackText(item));}if(d){localStorage.setItem('tg_feedback',JSON.stringify(getFeedback().filter(x=>x.id!==d.dataset.feedbackDelete)));renderFeedback();}};
@@ -434,6 +514,183 @@ $('avatarFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)retur
 $('saveNewPasswordBtn').onclick=async()=>{try{const password=$('newPassword').value;if(password.length<6)throw Error('パスワードは6文字以上にしてください。');const {error}=await sb.auth.updateUser({password});if(error)throw error;$('newPassword').value='';$('recoveryView').classList.add('hidden');accountMessage('パスワードを更新しました。');}catch(e){accountMessage(e.message,true);}};
 $('logoutBtn').onclick=async()=>{try{const {error}=await sb.auth.signOut();if(error)throw error;accountMessage('ログアウトしました。');}catch(e){accountMessage(e.message,true);}};
 initAccount().catch(e=>accountMessage(e.message,true));
+</script>
+
+
+<script>
+// v6.0.0 受験・採点・復習モード
+(()=>{
+ const $e=id=>document.getElementById(id);
+ let examQuestions=[],examAnswers={},examIndex=0,examTimer=null,examSeconds=0,examFinished=false,examWrongOnly=false,examScoreData=null;
+ const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').replace(/[。、．，,]/g,'').toLowerCase();
+ function splitChoices(raw){
+  if(Array.isArray(raw)) return raw.map((x,i)=>({key:String.fromCharCode(65+i),label:String(x)}));
+  return String(raw||'').split(/\n|;|；/).map(x=>x.trim()).filter(Boolean).map((x,i)=>{
+   const m=x.match(/^([A-D1-4])[\s.．:：、)）-]+(.*)$/i);
+   return m?{key:m[1].toUpperCase(),label:m[2].trim()}:{key:String.fromCharCode(65+i),label:x};
+  });
+ }
+ function typeOf(q){
+  const t=String(q.type||'').toLowerCase();
+  if(/正誤|○×|true.?false/.test(t))return 'tf';
+  if(/並べ替え|順序|並替/.test(t))return 'order';
+  if(/選択|択一|multiple|choice/.test(t))return 'choice';
+  if(/穴埋め|空欄|fill/.test(t))return 'fill';
+  if(/計算|数値|numeric/.test(t))return 'number';
+  if(/記述|資料読解|論述|説明/.test(t))return 'text';
+  return q.choices?'choice':'text';
+ }
+ function isMulti(q){
+  const a=String(q.answer||'');
+  return /複数|すべて|全て/.test(q.type||'') || (/[,、;]/.test(a)&&splitChoices(q.choices).length>0);
+ }
+ function answerIsCorrect(q,answer){
+  if(answer===undefined||answer===null||answer===''||(Array.isArray(answer)&&!answer.length))return false;
+  let key=String(q.answer??'').trim();
+  if(typeOf(q)==='tf'){
+   const k=norm(key);
+   if(['true','正','正しい','○','まる','o'].includes(k))key='○';
+   else if(['false','誤','誤り','×','ばつ','x'].includes(k))key='×';
+  }
+  if(typeOf(q)==='text' && String(q.answer||'').length>30)return null;
+  if(typeOf(q)==='order'){
+   const expected=splitChoices(q.answer||'').map(x=>x.label);
+   const actual=Array.isArray(answer)?answer:[];
+   return norm(expected.join(','))===norm(actual.join(','));
+  }
+  if(Array.isArray(answer)){
+   const expected=key.split(/[,、;；\s]+/).filter(Boolean).map(norm).sort();
+   const actual=answer.map(norm).sort();
+   if(expected.length>1)return JSON.stringify(expected)===JSON.stringify(actual);
+   return actual.length===1 && (norm(key)===actual[0] || norm(splitChoices(q.choices).find(c=>norm(c.label)===actual[0])?.key)===actual[0]);
+  }
+  const a=norm(answer),k=norm(key);
+  if(typeOf(q)==='number'){
+   const n1=Number(String(answer).replace(/,/g,'')),n2=Number(String(key).replace(/,/g,''));
+   return Number.isFinite(n1)&&Number.isFinite(n2)&&Math.abs(n1-n2)<1e-9;
+  }
+  const opt=splitChoices(q.choices).find(c=>norm(c.key)===a||norm(c.label)===a);
+  return a===k || (!!opt && (norm(opt.key)===k||norm(opt.label)===k));
+ }
+ function startExam(onlyWrong=false){
+  if(!questions.length){alert('受験する問題がありません。先に問題を作成してください。');return;}
+  examQuestions=onlyWrong&&examScoreData?examScoreData.items.filter(x=>x.correct===false).map(x=>x.q):questions.slice();
+  if(!examQuestions.length){alert('間違えた問題はありません。');return;}
+  examWrongOnly=onlyWrong;examAnswers={};examIndex=0;examFinished=false;
+  $('examStartView').classList.add('hidden');$('examResultView').classList.add('hidden');$('examTakeView').classList.remove('hidden');
+  $('examTitleLabel').textContent=$('testTitle').value||'テスト';
+  const useTime=$e('examTimeMode').value!=='none';
+  examSeconds=useTime?Math.max(1,Number($('duration').value)||50)*60:0;
+  clearInterval(examTimer);if(examSeconds){examTimer=setInterval(()=>{examSeconds--;clock();if(examSeconds<=0){clearInterval(examTimer);finishExam(true);}},1000);}
+  clock();renderExamQuestion();showPage('exam');
+ }
+ function clock(){$e('examClock').textContent=examSeconds?`${String(Math.floor(examSeconds/60)).padStart(2,'0')}:${String(examSeconds%60).padStart(2,'0')}`:'時間制限なし';}
+ function renderExamQuestion(){
+  const q=examQuestions[examIndex],type=typeOf(q),ans=examAnswers[q.id];
+  $('examQuestionNumber').textContent=`第${examIndex+1}問 / 全${examQuestions.length}問 ・ ${q.points||0}点`;
+  $('examCountLabel').textContent=`${Object.keys(examAnswers).length} / ${examQuestions.length}問 回答済み`;
+  $('examQuestionText').textContent=q.question||'';
+  $('examProgressBar').style.width=`${(Object.keys(examAnswers).length/examQuestions.length)*100}%`;
+  const area=$('examAnswerArea');area.innerHTML='';
+  const choices=splitChoices(q.choices);
+  if(type==='choice'||type==='tf'){
+   const opts=type==='tf'?[{key:'○',label:'○（正しい）'},{key:'×',label:'×（誤り）'}]:choices;
+   if(!opts.length){area.innerHTML='<p class="muted">選択肢が登録されていません。編集画面で選択肢を設定してください。</p>';}
+   else opts.forEach(c=>{
+    const multi=type==='choice'&&isMulti(q);
+    const checked=multi?(Array.isArray(ans)&&ans.includes(c.key)):ans===c.key;
+    const lab=document.createElement('label');lab.className='exam-option';
+    const input=document.createElement('input');input.type=multi?'checkbox':'radio';input.name='examChoice';input.value=c.key;input.checked=!!checked;
+    input.onchange=()=>{
+     if(multi){const arr=Array.isArray(examAnswers[q.id])?examAnswers[q.id]:[];examAnswers[q.id]=input.checked?[...arr,c.key]:arr.filter(x=>x!==c.key);}
+     else examAnswers[q.id]=c.key;
+     renderExamQuestion();
+    };
+    const span=document.createElement('span');span.textContent=`${c.key}. ${c.label}`;
+    lab.append(input,span);area.append(lab);
+   });
+  }else if(type==='order'){
+   const arr=Array.isArray(ans)?ans:choices.map(c=>c.label);
+   arr.forEach((v,i)=>{
+    const row=document.createElement('div');row.className='exam-option';row.draggable=true;row.dataset.i=i;
+    row.innerHTML=`<span style="flex:1"></span><button type="button" class="secondary small" data-up="${i}" ${i===0?'disabled':''}>↑</button><button type="button" class="secondary small" data-down="${i}" ${i===arr.length-1?'disabled':''}>↓</button>`;
+    row.querySelector('span').textContent=v;area.append(row);
+   });
+   area.querySelectorAll('[data-up],[data-down]').forEach(b=>b.onclick=()=>{const a=arr.slice(),i=Number(b.dataset.up??b.dataset.down),j=b.dataset.up!==undefined?i-1:i+1;[a[i],a[j]]=[a[j],a[i]];examAnswers[q.id]=a;renderExamQuestion();});
+  }else{
+   const input=document.createElement(type==='text'?'textarea':'input');input.className='exam-input';input.style.width='100%';input.style.padding='12px';input.style.borderRadius='10px';input.style.border='1px solid var(--line)';
+   if(type==='number')input.type='number';else input.rows=4;
+   input.placeholder=type==='fill'?'答えを入力':type==='number'?'数値を入力':'回答を入力';
+   input.value=ans||'';input.oninput=()=>{examAnswers[q.id]=input.value;updateExamNav();};area.append(input);
+  }
+  $('examLiveFeedback').classList.add('hidden');
+  if($('examFeedbackMode').value==='after' && Object.hasOwn(examAnswers,q.id)){
+   const result=answerIsCorrect(q,examAnswers[q.id]);
+   if(result!==null){
+    const qNow=examQuestions[examIndex];
+    $('examLiveFeedback').innerHTML=`<strong>${result?'正解！':'不正解'}</strong><div>正解：${esc(qNow.answer||'未設定')}</div>${qNow.explanation?`<div style="margin-top:6px">${esc(qNow.explanation)}</div>`:''}`;
+    $('examLiveFeedback').classList.remove('hidden');
+   }
+  }
+  $('examPrevBtn').disabled=examIndex===0;$('examNextBtn').textContent=examIndex===examQuestions.length-1?'問題一覧の最後':'次の問題';
+  updateExamNav();
+ }
+ function updateExamNav(){
+  $('examNavGrid').innerHTML=examQuestions.map((q,i)=>`<button type="button" class="${Object.hasOwn(examAnswers,q.id)?'answered':''} ${i===examIndex?'current':''}" data-jump="${i}">${i+1}</button>`).join('');
+  $('examNavGrid').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{examIndex=Number(b.dataset.jump);renderExamQuestion();});
+  $('examAnsweredCount').textContent=`回答済み：${Object.keys(examAnswers).length} / ${examQuestions.length}`;
+  $('examProgressBar').style.width=`${(Object.keys(examAnswers).length/examQuestions.length)*100}%`;
+ }
+ function finishExam(auto=false){
+  if(examFinished)return;
+  const unanswered=examQuestions.filter(q=>!Object.hasOwn(examAnswers,q.id)).length;
+  if(!auto&&unanswered&&!confirm(`${unanswered}問が未回答です。終了して採点しますか？`))return;
+  clearInterval(examTimer);examFinished=true;
+  let score=0,max=examQuestions.reduce((a,q)=>a+(Number(q.points)||0),0),earned=0,autoCount=0,manualCount=0;
+  const items=examQuestions.map(q=>{
+   const result=answerIsCorrect(q,examAnswers[q.id]);
+   if(result===null){manualCount++;return {q,answer:examAnswers[q.id]??'',correct:null,earned:0};}
+   autoCount++;const got=result?(Number(q.points)||0):0;earned+=got;return {q,answer:examAnswers[q.id]??'',correct:result,earned:got};
+  });
+  score=earned;examScoreData={items,max,score,autoCount,manualCount,date:new Date().toISOString(),title:$('testTitle').value||'テスト'};
+  $('examTakeView').classList.add('hidden');$('examResultView').classList.remove('hidden');
+  $('examScore').textContent=`${score} / ${max}点`;
+  $('examScoreDetail').textContent=`自動採点 ${autoCount}問 ・ 手動確認 ${manualCount}問`;
+  $('examResultBar').style.width=max?`${Math.min(100,score/max*100)}%`:'0%';
+  $('examReviewList').innerHTML=items.map((x,i)=>{
+   const status=x.correct===null?'自己採点が必要':x.correct?'正解':'不正解';
+   const answer=Array.isArray(x.answer)?x.answer.join('、'):x.answer;
+   return `<div class="exam-review-item"><strong>第${i+1}問：${status}（${x.earned}/${x.q.points||0}点）</strong><p>${esc(x.q.question||'')}</p><p class="exam-small">あなたの回答：${esc(answer||'未回答')}</p><p>正解：${esc(x.q.answer||'未設定')}</p>${x.q.explanation?`<div class="exam-feedback">${esc(x.q.explanation)}</div>`:''}${x.correct===null?`<button class="secondary small" data-selfmark="${i}">正解として採点</button> <button class="secondary small" data-selfwrong="${i}">不正解として採点</button>`:''}</div>`;
+  }).join('');
+  $('examReviewList').querySelectorAll('[data-selfmark],[data-selfwrong]').forEach(b=>b.onclick=()=>{
+   const i=Number(b.dataset.selfmark??b.dataset.selfwrong),x=examScoreData.items[i],ok=b.dataset.selfmark!==undefined;
+   x.correct=ok;x.earned=ok?(Number(x.q.points)||0):0;
+   examScoreData.score=examScoreData.items.reduce((a,z)=>a+z.earned,0);
+   $('examScore').textContent=`${examScoreData.score} / ${examScoreData.max}点`;
+   $('examResultBar').style.width=examScoreData.max?`${Math.min(100,examScoreData.score/examScoreData.max*100)}%`:'0%';
+   b.parentElement.querySelectorAll('[data-selfmark],[data-selfwrong]').forEach(x=>x.remove());
+   b.parentElement.querySelector('strong').textContent=`第${i+1}問：${ok?'正解':'不正解'}（${x.earned}/${x.q.points||0}点）`;
+  });
+  renderExamHistory();
+ }
+ function renderExamHistory(){
+  const h=JSON.parse(localStorage.getItem('tg_exam_history')||'[]');
+  $('examHistoryList').innerHTML=h.length?h.slice(0,10).map(x=>`<div class="saveditem"><span>${esc(x.title)} ・ ${new Date(x.date).toLocaleString('ja-JP')} ・ ${x.score}/${x.max}点</span></div>`).join(''):'受験結果はまだ保存されていません。';
+ }
+ $('startExamBtn').onclick=()=>{showPage('exam');$('examReadyInfo').textContent=`${questions.length}問・${points()}点。未設定の正解がある問題は採点できない場合があります。`;};
+ $('beginExamBtn').onclick=()=>startExam(false);
+ $('examPrevBtn').onclick=()=>{if(examIndex>0){examIndex--;renderExamQuestion();}};
+ $('examNextBtn').onclick=()=>{if(examIndex<examQuestions.length-1){examIndex++;renderExamQuestion();}else{$('examNavGrid').scrollIntoView({behavior:'smooth',block:'center'});}};
+ $('finishExamBtn').onclick=()=>finishExam(false);
+ $('retryWrongBtn').onclick=()=>startExam(true);
+ $('retryAllBtn').onclick=()=>startExam(false);
+ $('saveResultBtn').onclick=()=>{
+  if(!examScoreData)return;
+  const h=JSON.parse(localStorage.getItem('tg_exam_history')||'[]');h.unshift({title:examScoreData.title,date:examScoreData.date,score:examScoreData.score,max:examScoreData.max,items:examScoreData.items.map(x=>({question:x.q.question,correct:x.correct}))});
+  localStorage.setItem('tg_exam_history',JSON.stringify(h));renderExamHistory();$('saveResultBtn').disabled=true;$('saveResultBtn').textContent='保存済み ✓';
+ };
+ renderExamHistory();
+})();
 </script>
 
 </body>
