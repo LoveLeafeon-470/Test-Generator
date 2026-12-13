@@ -82,6 +82,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 .exam-small{font-size:.88rem;color:var(--muted)}
 @media(max-width:760px){.exam-layout{grid-template-columns:1fr}.exam-nav-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
+
+.share-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.share-url{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);padding:10px;border-radius:10px;word-break:break-all}
+.share-question{padding:12px 0;border-bottom:1px solid var(--line)}
+.share-question:last-child{border-bottom:0}
+.share-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share-options label{display:flex;gap:8px;align-items:center}
+@media(max-width:650px){.share-options{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -90,6 +99,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
 <button id="saveBtn">保存</button>
+<button id="shareOpenBtn" class="secondary">🔗 共有</button>
 <button id="startExamBtn" class="secondary">▶ このテストを受験</button>
  <button class="secondary" id="quickConnectBtn">✦ ChatGPT連携へ</button>
 <button class="secondary" id="copyQuestionsBtn">問題編をコピー</button>
@@ -105,6 +115,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <button class="menu-link" data-page="settings">⚙ 設定</button>
 <button class="menu-link" data-page="connect">✦ ChatGPT連携</button>
  <button class="menu-link" data-page="howto">❔ 使い方</button>
+<button class="menu-link" data-page="share">🔗 テスト共有</button>
 <button class="menu-link" data-page="saved">▣ 保存したテスト</button>
 <button class="menu-link" data-page="exam">✎ 受験・復習</button>
 <button class="menu-link" data-page="profile">👤 マイページ</button>
@@ -127,6 +138,38 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <div class="notice">資料を使う場合は、ここで作ったプロンプトをChatGPTに渡すとき、教科書・プリントも一緒に添付してね。</div>
 <button id="promptBtn" style="width:100%">生成プロンプトを作る</button>
 </section>
+
+<section class="panel page-hidden" id="sharePanel">
+ <h2>テスト共有</h2>
+ <p class="muted">現在のテストを共有リンクにできます。リンクを知っている人は、ログインせずに閲覧できます。</p>
+ <div id="shareCreateArea" class="share-card">
+  <h3>共有リンクを作成</h3>
+  <div class="share-options">
+   <label><input type="checkbox" id="shareIncludeAnswers"> 正解・解説も公開する</label>
+   <label><input type="checkbox" id="shareAllowExam"> 受験モードを利用可能にする（正解データも公開）</label>
+   <label><input type="checkbox" id="shareAllowCopy" checked> コピーして自分のテストに取り込める</label>
+  </div>
+  <p class="exam-small">注意：正解・解説を公開すると、リンクを開いた人は内容を確認できます。受験用の問題データもブラウザに配信されるため、厳密な試験・不正防止には向きません。</p>
+  <button id="createShareBtn">共有リンクを発行</button>
+  <p id="shareCreateStatus" class="muted" aria-live="polite"></p>
+  <div id="shareCreatedLink" class="hidden"></div>
+ </div>
+ <div class="share-card">
+  <h3>発行済みの共有リンク</h3>
+  <div id="myShareList" class="muted">読み込み中...</div>
+ </div>
+ <div id="publicShareView" class="share-card hidden">
+  <div class="row-between"><h3 id="publicShareTitle">共有テスト</h3><span class="pill" id="publicShareMeta"></span></div>
+  <p class="muted" id="publicShareDescription"></p>
+  <div id="publicShareQuestions"></div>
+  <div class="row" style="flex-wrap:wrap;margin-top:14px">
+   <button id="publicShareExamBtn">このテストを受験</button>
+   <button id="publicShareCopyBtn" class="secondary">自分のテストにコピー</button>
+  </div>
+  <p class="muted" id="publicShareStatus"></p>
+ </div>
+</section>
+
 <section class="panel" id="savedPanel">
 <h2>保存したテスト</h2><div id="savedList" class="muted">保存データはまだありません。</div>
 </section>
@@ -386,6 +429,7 @@ const pageTargets={
  settings:['settingsPanel'],
  connect:['connectPanel'],
  saved:['savedPanel'],
+ share:['sharePanel'],
  exam:['examPanel'],
  feedback:['feedbackPanel'],
  terms:['termsPanel'],
@@ -711,6 +755,123 @@ initAccount().catch(e=>accountMessage(e.message,true));
   localStorage.setItem('tg_exam_history',JSON.stringify(h));renderExamHistory();$('saveResultBtn').disabled=true;$('saveResultBtn').textContent='保存済み ✓';
  };
  renderExamHistory();
+})();
+</script>
+
+
+<script>
+// v6.0.0 test sharing
+(()=>{
+ const $s=id=>document.getElementById(id);
+ let loadedShare=null;
+ const shareId=()=>crypto.randomUUID();
+ const shareUrl=id=>location.origin+location.pathname+'?share='+encodeURIComponent(id);
+ const safeQuestions=(includeAnswers)=>questions.map(q=>{
+  const item={id:q.id,type:q.type,question:q.question,choices:q.choices,points:q.points};
+  if(includeAnswers){item.answer=q.answer;item.explanation=q.explanation;}
+  return item;
+ });
+ function shareMessage(msg,bad=false){
+  const el=$s('shareCreateStatus');el.textContent=msg;el.classList.toggle('is-error',bad);
+ }
+ function renderShareRows(rows){
+  const el=$s('myShareList');
+  if(!rows?.length){el.textContent='共有リンクはまだありません。';return;}
+  el.innerHTML=rows.map(r=>`<div class="share-card">
+   <div class="row-between"><strong>${esc(r.title||'名称未設定')}</strong><span class="pill">${r.active?'公開中':'停止中'}</span></div>
+   <div class="exam-small">${new Date(r.created_at).toLocaleString('ja-JP')}</div>
+   <div class="share-url"><span>${esc(shareUrl(r.share_id))}</span><button class="secondary small" data-share-copy="${esc(r.share_id)}">コピー</button></div>
+   <div class="row"><button class="secondary small" data-share-toggle="${esc(r.share_id)}" data-active="${r.active?'1':'0'}">${r.active?'共有を停止':'共有を再開'}</button><button class="danger small" data-share-delete="${esc(r.share_id)}">リンクを削除</button></div>
+  </div>`).join('');
+ }
+ async function loadMyShares(){
+  if(!sb||!activeUser){$s('myShareList').textContent='共有リンクの管理にはログインが必要です。';return;}
+  const {data,error}=await sb.from('test_shares').select('share_id,title,active,created_at').eq('owner_id',activeUser.id).order('created_at',{ascending:false});
+  if(error){$s('myShareList').textContent='共有一覧を取得できません：'+error.message;return;}
+  renderShareRows(data);
+ }
+ async function createShare(){
+  try{
+   if(!sb)throw Error('データベースに接続できません。');
+   if(!activeUser)throw Error('共有リンクの発行にはメールアドレスでログインしてください。');
+   if(!questions.length)throw Error('共有する問題がありません。');
+   const includeAnswers=$s('shareIncludeAnswers').checked;
+   const allowExam=$s('shareAllowExam').checked;
+   if(allowExam&&!includeAnswers)throw Error('受験モードを有効にするには「正解・解説も公開する」も選択してください。');
+   const allowCopy=$s('shareAllowCopy').checked;
+   const id=shareId();
+   const payload={
+    share_id:id,owner_id:activeUser.id,title:$s('testTitle').value.trim()||'名称未設定',
+    subject:$s('subject').value,grade:$s('grade').value,duration:Number($s('duration').value)||0,
+    total_points:points(),question_count:questions.length,questions:safeQuestions(includeAnswers),
+    include_answers:includeAnswers,allow_exam:allowExam,allow_copy:allowCopy,active:true
+   };
+   const {error}=await sb.from('test_shares').insert(payload);
+   if(error)throw error;
+   const url=shareUrl(id);
+   $s('shareCreatedLink').classList.remove('hidden');
+   $s('shareCreatedLink').innerHTML=`<strong>共有リンクを発行しました！</strong><div class="share-url"><span>${esc(url)}</span><button class="secondary" id="copyNewShareLink">リンクをコピー</button></div>`;
+   $s('copyNewShareLink').onclick=async()=>{await navigator.clipboard.writeText(url);$s('shareCreateStatus').textContent='リンクをコピーしました。';};
+   shareMessage('共有リンクを作成しました。');
+   await loadMyShares();
+  }catch(e){shareMessage(e.message,true);}
+ }
+ async function openPublicShare(id){
+  try{
+   showPage('share');
+   $s('shareCreateArea').classList.add('hidden');
+   $s('myShareList').parentElement.classList.add('hidden');
+   $s('publicShareView').classList.remove('hidden');
+   $s('publicShareStatus').textContent='共有テストを読み込み中...';
+   const {data,error}=await sb.from('test_shares').select('share_id,title,subject,grade,duration,total_points,question_count,questions,include_answers,allow_exam,allow_copy,active').eq('share_id',id).eq('active',true).maybeSingle();
+   if(error)throw error;
+   if(!data)throw Error('共有リンクが無効か、公開が停止されています。');
+   loadedShare=data;
+   $s('publicShareTitle').textContent=data.title||'共有テスト';
+   $s('publicShareMeta').textContent=`${data.question_count}問・${data.total_points}点`;
+   $s('publicShareDescription').textContent=[data.subject,data.grade].filter(Boolean).join(' / ');
+   $s('publicShareQuestions').innerHTML=data.questions.map((q,i)=>`<div class="share-question"><strong>第${i+1}問（${Number(q.points)||0}点）</strong><p>${esc(q.question)}</p>${q.choices?`<div class="exam-small">選択肢：${esc(q.choices)}</div>`:''}${data.include_answers?`<p><strong>正解：</strong>${esc(q.answer||'未設定')}</p>${q.explanation?`<p>${esc(q.explanation)}</p>`:''}`:''}</div>`).join('');
+   $s('publicShareExamBtn').classList.toggle('hidden',!(data.allow_exam&&data.include_answers));
+   $s('publicShareCopyBtn').classList.toggle('hidden',!data.allow_copy);
+   $s('publicShareStatus').textContent='';
+  }catch(e){$s('publicShareStatus').textContent=e.message;}
+ }
+ $s('shareOpenBtn').onclick=()=>{showPage('share');$s('shareCreateArea').classList.remove('hidden');$s('myShareList').parentElement.classList.remove('hidden');$s('publicShareView').classList.add('hidden');loadMyShares();};
+ $s('createShareBtn').onclick=createShare;
+ $s('myShareList').onclick=async e=>{
+  const copy=e.target.closest('[data-share-copy]'),toggle=e.target.closest('[data-share-toggle]'),del=e.target.closest('[data-share-delete]');
+  if(copy){await navigator.clipboard.writeText(shareUrl(copy.dataset.shareCopy));copy.textContent='コピー済み';}
+  if(toggle){
+   const active=toggle.dataset.active!=='1';
+   const {error}=await sb.from('test_shares').update({active}).eq('share_id',toggle.dataset.shareToggle).eq('owner_id',activeUser.id);
+   if(error)alert(error.message);else loadMyShares();
+  }
+  if(del&&confirm('この共有リンクを削除しますか？')){
+   const {error}=await sb.from('test_shares').delete().eq('share_id',del.dataset.shareDelete).eq('owner_id',activeUser.id);
+   if(error)alert(error.message);else loadMyShares();
+  }
+ };
+ $s('publicShareExamBtn').onclick=()=>{
+  if(!loadedShare)return;
+  if(!loadedShare.include_answers){$s('publicShareStatus').textContent='この共有テストは正解が非公開のため、自動採点できません。閲覧のみ可能です。';return;}
+  questions=loadedShare.questions.map(q=>({...q,id:q.id||uid()}));
+  setSettings({testTitle:loadedShare.title,subject:loadedShare.subject||'',grade:loadedShare.grade||'',duration:String(loadedShare.duration||50),total:String(loadedShare.total_points||100)});
+  render();showPage('exam');$s('examReadyInfo').textContent=`共有テスト：${questions.length}問`;
+  $s('beginExamBtn').click();
+ };
+ $s('publicShareCopyBtn').onclick=()=>{
+  if(!loadedShare)return;
+  questions=loadedShare.questions.map(q=>({...q,id:uid()}));
+  setSettings({testTitle:(loadedShare.title||'共有テスト')+'（コピー）',subject:loadedShare.subject||'',grade:loadedShare.grade||'',duration:String(loadedShare.duration||50),total:String(loadedShare.total_points||100)});
+  render();showPage('editor');save();alert('自分のテストとして取り込みました。');
+ };
+ // Shared links are public read-only. They do not expose the owner profile or local saved tests.
+ const params=new URLSearchParams(location.search);
+ const incoming=params.get('share');
+ if(incoming){
+  const wait=()=>{if(sb)openPublicShare(incoming);else setTimeout(wait,250);};
+  wait();
+ }
 })();
 </script>
 
