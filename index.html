@@ -269,7 +269,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <p id="accountMessage" class="account-status" aria-live="polite"></p>
 </section>
 <section class="panel" id="editor">
-<div class="row"><div><h2 style="margin-bottom:3px">問題一覧</h2><div class="muted" id="summary">0問 · 0点</div></div><div class="no-print row"><button class="secondary" id="addQBtn">＋ 問題を追加</button><button class="ghost" id="answerToggle">解答を表示</button></div></div>
+<div class="row"><div><h2 style="margin-bottom:3px">問題一覧</h2><div class="muted" id="summary">0問 · 0点</div></div><div class="no-print row"><button class="secondary" id="addQBtn">＋ 問題を追加</button><button class="ghost" id="answerToggle" aria-pressed="false">すべての解答を表示</button></div></div>
 <div id="questionList"><div class="empty">まだ問題がありません。問題を追加するか、ChatGPTで作成した問題を取り込んでください。</div></div>
 </section>
 <section class="panel" id="timerPanel">
@@ -307,7 +307,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
-let questions=[],currentId=null,showAnswers=false;
+let questions=[],currentId=null,showAnswers=false;const revealedAnswerIds=new Set();
 const fields=['testTitle','subject','grade','scope','count','duration','total','difficulty','instructions'];
 const uid=()=>Math.random().toString(36).slice(2,10);
 function settings(){return Object.fromEntries(fields.map(k=>[k,$(k).value]));}
@@ -320,11 +320,12 @@ function render(){
  if(!questions.length){list.innerHTML='<div class="empty">まだ問題がありません。問題を追加するか、ChatGPTで作成した問題を取り込んでください。</div>';return;}
  list.innerHTML=questions.map((q,i)=>`<article class="qcard" data-id="${q.id}">
  <div class="qhead"><span class="qnum">問${i+1} <span class="pill">${esc(q.type||'未分類')}</span></span><div class="qactions no-print">
+ <button class="ghost" data-action="answer">${showAnswers||revealedAnswerIds.has(q.id)?'解答を隠す':'解答を見る'}</button>
  <button class="secondary" data-action="edit">編集</button><button class="secondary" data-action="regen">再生成プロンプト</button><button class="danger" data-action="delete">削除</button></div></div>
  <div class="qtext">${esc(q.question)}</div>
  ${q.choices?`<div class="qmeta">選択肢：${esc(q.choices)}</div>`:''}
  <div class="qmeta">${Number(q.points)||0}点</div>
- ${showAnswers?`<div class="answer"><b>解答：</b>${esc(q.answer||'未入力')}${q.explanation?`<br><b>解説：</b>${esc(q.explanation)}`:''}</div>`:''}
+ ${(showAnswers||revealedAnswerIds.has(q.id))?`<div class="answer"><b>解答：</b>${esc(q.answer||'未入力')}${q.explanation?`<br><b>解説：</b>${esc(q.explanation)}`:''}</div>`:''}
  </article>`).join('');
 }
 function addQuestion(q={}){questions.push({id:q.id||uid(),type:q.type||'記述',question:q.question||'問題文を入力してください。',choices:q.choices||'',answer:q.answer||'',explanation:q.explanation||'',points:Number(q.points??1)});render();}
@@ -360,7 +361,7 @@ $('selectAllFormatsBtn').onclick=()=>{document.querySelectorAll('#formats input[
 $('saveBtn').onclick=save;
 $('quickConnectBtn').onclick=()=>showPage('connect');
 $('addQBtn').onclick=()=>addQuestion();
-$('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textContent=showAnswers?'解答を隠す':'解答を表示';render();};
+$('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textContent=showAnswers?'すべての解答を隠す':'すべての解答を表示';$('answerToggle').setAttribute('aria-pressed',String(showAnswers));render();};
 $('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');showPage('connect');};
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
 $('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
@@ -377,7 +378,7 @@ $('printBtn').onclick=()=>{showAnswers=true;render();window.print();};
 $('exportBtn').onclick=()=>download('test-generator-data.json',JSON.stringify({settings:settings(),questions},null,2),'application/json');
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());setSettings(d.settings||{});questions=d.questions||[];currentId=null;render();alert('読み込みました。');}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
 $('savedList').onclick=e=>{const load=e.target.closest('[data-load]'),del=e.target.closest('[data-remove]');if(load)loadSaved(load.dataset.load);if(del&&confirm('この保存データを削除しますか？')){localStorage.setItem('tg_saved',JSON.stringify(JSON.parse(localStorage.getItem('tg_saved')||'[]').filter(x=>x.id!==del.dataset.remove)));renderSaved();}};
-$('questionList').onclick=e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id,action=btn.dataset.action;if(action==='edit')editQuestion(id);if(action==='delete'&&confirm('この問題を削除しますか？')){questions=questions.filter(q=>q.id!==id);render();}if(action==='regen'){const q=questions.find(x=>x.id===id);$('regenOutput').value=`次の問題だけを、同じ範囲・難易度・配点を保って別の問題に作り直してください。解答と簡単な解説も付けてください。\n\n問題形式：${q.type}\n元の問題：${q.question}\n元の解答：${q.answer}\n配点：${q.points}点\n出力はJSONオブジェクト1つ：{"type":"...","question":"...","choices":"...","answer":"...","explanation":"...","points":${q.points}}`;switchTab('regenPanel');}};
+$('questionList').onclick=e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id,action=btn.dataset.action;if(action==='answer'){if(revealedAnswerIds.has(id))revealedAnswerIds.delete(id);else revealedAnswerIds.add(id);render();return;}if(action==='edit')editQuestion(id);if(action==='delete'&&confirm('この問題を削除しますか？')){questions=questions.filter(q=>q.id!==id);render();}if(action==='regen'){const q=questions.find(x=>x.id===id);$('regenOutput').value=`次の問題だけを、同じ範囲・難易度・配点を保って別の問題に作り直してください。解答と簡単な解説も付けてください。\n\n問題形式：${q.type}\n元の問題：${q.question}\n元の解答：${q.answer}\n配点：${q.points}点\n出力はJSONオブジェクト1つ：{"type":"...","question":"...","choices":"...","answer":"...","explanation":"...","points":${q.points}}`;switchTab('regenPanel');}};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 // 独立画面型メニュー：URLハッシュで画面を切り替える
 const pageTargets={
