@@ -94,7 +94,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.2.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.2.1</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -345,7 +345,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v6.2.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v6.2.1｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -429,7 +429,41 @@ $('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textCo
 $('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');showPage('connect');};
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
 $('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
-$('importQuestionsBtn').onclick=()=>{try{const raw=$('jsonInput').value;if(raw.length>1000000)throw Error('JSONは1MB以下にしてください');const parsed=parseJsonPayload(raw);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');if(!parsed.length)throw Error('問題データが空です');if(parsed.length>500)throw Error('一度に取り込める問題は500問までです');parsed.forEach((q,i)=>{if(!q||typeof q!=='object'||Array.isArray(q)||typeof q.question!=='string'||!q.question.trim())throw Error(`${i+1}番目の項目のquestionが正しくありません`);addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
+function validateImportedQuestions(items){
+ if(!Array.isArray(items))throw Error('問題データが配列ではありません');
+ if(!items.length)throw Error('問題データが空です');
+ if(items.length>500)throw Error('一度に取り込める問題は500問までです');
+ items.forEach((q,i)=>{
+  if(!q||typeof q!=='object'||Array.isArray(q)||typeof q.question!=='string'||!q.question.trim())
+   throw Error(`${i+1}番目の項目のquestionが正しくありません`);
+ });
+ return cleanQuestionList(items);
+}
+function validateImportedSettings(value){
+ if(value===undefined||value===null)return {};
+ if(typeof value!=='object'||Array.isArray(value))throw Error('設定データの形式が正しくありません');
+ const safe={};
+ fields.forEach(key=>{
+  if(value[key]!==undefined){
+   if(value[key]===null||['string','number','boolean'].includes(typeof value[key]))safe[key]=String(value[key]);
+   else throw Error(`設定項目「${key}」の形式が正しくありません`);
+  }
+ });
+ return safe;
+}
+$('importQuestionsBtn').onclick=()=>{
+ try{
+  const raw=$('jsonInput').value;
+  if(new Blob([raw]).size>1000000)throw Error('JSONは1MB以下にしてください');
+  const parsed=parseJsonPayload(raw);
+  const incoming=validateImportedQuestions(parsed);
+  if(questions.length+incoming.length>500)throw Error('現在の問題と合わせて500問を超えるため、取り込めません');
+  questions=cleanQuestionList([...questions,...incoming]);
+  render();
+  $('importStatus').textContent=`${incoming.length}問を追加しました`;
+  save();
+ }catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}
+};
 $('copyQuestionsBtn').onclick=async()=>{
  try{await navigator.clipboard.writeText(questionDocText());alert('問題編をコピーしました。Googleドキュメントに貼り付けてください。');}
  catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
@@ -440,7 +474,23 @@ $('copyAnswersBtn').onclick=async()=>{
 };
 $('printBtn').onclick=()=>{showAnswers=true;render();window.print();};
 $('exportBtn').onclick=()=>download('test-generator-data.json',JSON.stringify({settings:settings(),questions},null,2),'application/json');
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=parseJsonPayload(await f.text());setSettings(d.settings||{});questions=d.questions||[];currentId=null;render();alert('読み込みました。');}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(f.size>1000000)throw Error('JSONファイルは1MB以下にしてください');
+  const d=parseJsonPayload(await f.text());
+  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('ファイルの形式が正しくありません');
+  const importedSettings=validateImportedSettings(d.settings);
+  const importedQuestions=validateImportedQuestions(d.questions);
+  // 全項目の検証が終わるまで現在のテストには触れない
+  setSettings(importedSettings);
+  questions=importedQuestions;
+  currentId=null;
+  render();
+  alert('読み込みました。');
+ }catch(err){alert('JSONファイルを読み込めませんでした：'+(err?.message||'形式を確認してください'));}
+ e.target.value='';
+};
 $('savedList').onclick=e=>{const load=e.target.closest('[data-load]'),del=e.target.closest('[data-remove]');if(load)loadSaved(load.dataset.load);if(del&&confirm('この保存データを削除しますか？')){localStorage.setItem('tg_saved',JSON.stringify(JSON.parse(localStorage.getItem('tg_saved')||'[]').filter(x=>x.id!==del.dataset.remove)));renderSaved();}};
 $('questionList').onclick=e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id,action=btn.dataset.action;if(action==='answer'){if(revealedAnswerIds.has(id))revealedAnswerIds.delete(id);else revealedAnswerIds.add(id);render();return;}if(action==='edit')editQuestion(id);if(action==='delete'&&confirm('この問題を削除しますか？')){questions=questions.filter(q=>q.id!==id);render();}if(action==='regen'){const q=questions.find(x=>x.id===id);$('regenOutput').value=`次の問題だけを、同じ範囲・難易度・配点を保って別の問題に作り直してください。解答と簡単な解説も付けてください。\n\n問題形式：${q.type}\n元の問題：${q.question}\n元の解答：${q.answer}\n配点：${q.points}点\n出力はJSONオブジェクト1つ：{"type":"...","question":"...","choices":"...","answer":"...","explanation":"...","points":${q.points}}`;switchTab('regenPanel');}};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
@@ -528,7 +578,7 @@ render();renderSaved();renderFeedback();
 </script>
 
 <script>
-// v6.2.0 account and profile layer
+// v6.2.1 account and profile layer
 const SUPABASE_URL = 'https://woqdoronypyrofcwuhqb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_78jkpSsBti4NXV9OGhIdeQ_6oSLX5Ds';
 let sb = null, activeUser = null, profileAvatarUrl = '';
@@ -582,7 +632,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.2.0 受験・採点・復習モード
+// v6.2.1 受験・採点・復習モード
 (()=>{
  const $e=id=>document.getElementById(id);
  let examQuestions=[],examAnswers={},examIndex=0,examTimer=null,examSeconds=0,examFinished=false,examWrongOnly=false,examScoreData=null;
@@ -797,7 +847,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.2.0 test sharing
+// v6.2.1 test sharing
 (()=>{
  const $s=id=>document.getElementById(id);
  let loadedShare=null;
