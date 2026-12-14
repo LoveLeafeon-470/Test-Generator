@@ -94,7 +94,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.0.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.1.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -345,7 +345,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v6.0.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v6.1.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -380,9 +380,22 @@ function editQuestion(id){
  $('eSave').onclick=()=>{Object.assign(q,{type:$('eType').value,question:$('eQuestion').value,choices:$('eChoices').value,answer:$('eAnswer').value,explanation:$('eExplanation').value,points:Number($('ePoints').value)||0});form.remove();render();};
  $('eCancel').onclick=()=>form.remove();
 }
+function parseJsonPayload(raw){
+ let source=String(raw??'').replace(/^\uFEFF/,'').trim();
+ if(!source)throw new Error('JSONが空です。');
+ source=source.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
+ const decoder=document.createElement('textarea');decoder.innerHTML=source;source=decoder.value.trim();
+ source=source.replace(/&#x20;/gi,' ').replace(/&#32;/gi,' ');
+ source=source.replace(/^\s*\\(?=\s*[\[{])/,'').replace(/([\[, ]\s*)\\(?=\s*[\[{])/g,'$1');
+ try{return JSON.parse(source);}catch(firstError){
+  const start=source.search(/[\[{]/);if(start>=0){const open=source[start],close=open==='['?']':'}';let depth=0,inString=false,escaped=false;
+   for(let i=start;i<source.length;i++){const c=source[i];if(inString){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')inString=false;continue;}if(c==='"'){inString=true;continue;}if(c===open)depth++;if(c===close&&--depth===0)return JSON.parse(source.slice(start,i+1));}
+  }throw firstError;
+ }
+}
 function makePrompt(){
  const s=settings(),formats=[...document.querySelectorAll('#formats input:checked')].map(x=>x.value);
- return `あなたは学校の定期テストを作成する専門家です。以下の条件で、正確で採点しやすいテストを作成してください。\n\n【基本条件】\nテスト名：${s.testTitle||'未設定'}\n教科：${s.subject||'未設定'}\n学年：${s.grade||'未設定'}\n出題範囲：${s.scope||'未設定'}\n問題数：${s.count}問\n試験時間：${s.duration}分\n満点：${s.total}点\n難易度：${s.difficulty}\n問題形式：${formats.join('、')||'適切に選択'}\n追加指示：${s.instructions||'特になし'}\n\n【作成ルール】\n・指定範囲から逸脱しない。添付資料がある場合は内容を優先する。\n・問題番号、配点、必要な選択肢を明記する。\n・問題用紙と解答・解説を分ける。\n・計算問題は途中式または採点基準も用意する。\n・合計配点が${s.total}点になるよう調整する。\n・曖昧な設問や複数解釈できる正解を避ける。\n\n【出力形式】\n次のJSON配列だけを出力してください（Markdownのコードフェンス不要）。\n[{"type":"穴埋め/選択/計算/記述など","question":"問題文","choices":"選択肢（不要なら空文字）","answer":"正解","explanation":"解説・採点基準","points":配点}]`;
+ return `あなたは学校の定期テストを作成する専門家です。以下の条件で、正確で採点しやすいテストを作成してください。\n\n【基本条件】\nテスト名：${s.testTitle||'未設定'}\n教科：${s.subject||'未設定'}\n学年：${s.grade||'未設定'}\n出題範囲：${s.scope||'未設定'}\n問題数：${s.count}問\n試験時間：${s.duration}分\n満点：${s.total}点\n難易度：${s.difficulty}\n問題形式：${formats.join('、')||'適切に選択'}\n追加指示：${s.instructions||'特になし'}\n\n【作成ルール】\n・指定範囲から逸脱しない。添付資料がある場合は内容を優先する。\n・問題番号、配点、必要な選択肢を明記する。\n・問題用紙と解答・解説を分ける。\n・計算問題は途中式または採点基準も用意する。\n・合計配点が${s.total}点になるよう調整する。\n・曖昧な設問や複数解釈できる正解を避ける。\n・記号選択問題は正解位置（ア・イ・ウ・エ等）を全体で均等に分散し、同じ記号に偏らせない。選択肢の順番とanswerの正解記号を必ず一致させる。\n・複数空欄の穴埋め問題はanswerを空欄順の文字列配列にし、explanationに空欄ごとの採点基準を記載する。各空欄に均等配点し、部分点を設定する。\n・後の問題の正解や重要語句を、それ以前の問題文・選択肢・ヒント・資料に書かない。全問題完成後、後の答えが先行問題に露出していないか検査して修正する。\n\n【出力形式】\n次のJSON配列だけを出力してください（Markdownのコードフェンス不要）。\n[{"type":"穴埋め/選択/計算/記述など","question":"問題文","choices":"選択肢（不要なら空文字）","answer":"正解。複数空欄の穴埋めは[\"空欄1\",\"空欄2\"]のような配列","explanation":"解説・空欄ごとの採点基準","points":配点}]`;
 }
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function docHeader(){const s=settings();return `${s.testTitle||'テスト'}\n${s.subject}　${s.grade}\n範囲：${s.scope}\n時間：${s.duration}分　満点：${s.total}点`;}
@@ -392,7 +405,7 @@ function questionDocText(){
  return `${docHeader()}\n\n${separatedBlocks(blocks)}`;
 }
 function answerDocText(){
- const blocks=questions.map((q,i)=>`問${i+1}：${q.answer||'未入力'}${q.explanation?`\n解説：${q.explanation}`:''}`);
+ const blocks=questions.map((q,i)=>`問${i+1}：${Array.isArray(q.answer)?q.answer.join(' ／ '):(q.answer||'未入力')}${q.explanation?`\n解説：${q.explanation}`:''}`);
  return `${docHeader()}\n\n【解答・解説】\n\n${separatedBlocks(blocks)}`;
 }
 function save(){const data={id:currentId||uid(),settings:settings(),questions};currentId=data.id;let all=JSON.parse(localStorage.getItem('tg_saved')||'[]');const idx=all.findIndex(x=>x.id===data.id);if(idx>=0)all[idx]=data;else all.unshift(data);localStorage.setItem('tg_saved',JSON.stringify(all));renderSaved();$('saveBtn').textContent='保存済み ✓';setTimeout(()=>$('saveBtn').textContent='保存',1300);}
@@ -408,7 +421,7 @@ $('answerToggle').onclick=()=>{showAnswers=!showAnswers;$('answerToggle').textCo
 $('promptBtn').onclick=()=>{$('promptOutput').value=makePrompt();switchTab('promptPanel');showPage('connect');};
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptOutput').value);$('promptStatus').textContent='コピーしました';};
 $('copyRegenBtn').onclick=async()=>{await navigator.clipboard.writeText($('regenOutput').value);};
-$('importQuestionsBtn').onclick=()=>{try{const parsed=JSON.parse($('jsonInput').value);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');parsed.forEach(q=>{if(!q.question)throw Error('questionがない項目があります');addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
+$('importQuestionsBtn').onclick=()=>{try{const parsed=parseJsonPayload($('jsonInput').value);if(!Array.isArray(parsed))throw Error('JSON配列ではありません');if(!parsed.length)throw Error('問題データが空です');parsed.forEach((q,i)=>{if(!q||typeof q!=='object'||!q.question)throw Error(`${i+1}番目の項目にquestionがありません`);addQuestion(q)});$('importStatus').textContent=`${parsed.length}問を追加しました`;save();}catch(e){$('importStatus').textContent='取り込み失敗：'+e.message;}};
 $('copyQuestionsBtn').onclick=async()=>{
  try{await navigator.clipboard.writeText(questionDocText());alert('問題編をコピーしました。Googleドキュメントに貼り付けてください。');}
  catch(e){alert('コピーできませんでした。ブラウザの権限を確認してください。');}
@@ -419,7 +432,7 @@ $('copyAnswersBtn').onclick=async()=>{
 };
 $('printBtn').onclick=()=>{showAnswers=true;render();window.print();};
 $('exportBtn').onclick=()=>download('test-generator-data.json',JSON.stringify({settings:settings(),questions},null,2),'application/json');
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());setSettings(d.settings||{});questions=d.questions||[];currentId=null;render();alert('読み込みました。');}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=parseJsonPayload(await f.text());setSettings(d.settings||{});questions=d.questions||[];currentId=null;render();alert('読み込みました。');}catch(err){alert('JSONファイルを読み込めませんでした。');}e.target.value='';};
 $('savedList').onclick=e=>{const load=e.target.closest('[data-load]'),del=e.target.closest('[data-remove]');if(load)loadSaved(load.dataset.load);if(del&&confirm('この保存データを削除しますか？')){localStorage.setItem('tg_saved',JSON.stringify(JSON.parse(localStorage.getItem('tg_saved')||'[]').filter(x=>x.id!==del.dataset.remove)));renderSaved();}};
 $('questionList').onclick=e=>{const btn=e.target.closest('[data-action]');if(!btn)return;const id=btn.closest('[data-id]').dataset.id,action=btn.dataset.action;if(action==='answer'){if(revealedAnswerIds.has(id))revealedAnswerIds.delete(id);else revealedAnswerIds.add(id);render();return;}if(action==='edit')editQuestion(id);if(action==='delete'&&confirm('この問題を削除しますか？')){questions=questions.filter(q=>q.id!==id);render();}if(action==='regen'){const q=questions.find(x=>x.id===id);$('regenOutput').value=`次の問題だけを、同じ範囲・難易度・配点を保って別の問題に作り直してください。解答と簡単な解説も付けてください。\n\n問題形式：${q.type}\n元の問題：${q.question}\n元の解答：${q.answer}\n配点：${q.points}点\n出力はJSONオブジェクト1つ：{"type":"...","question":"...","choices":"...","answer":"...","explanation":"...","points":${q.points}}`;switchTab('regenPanel');}};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
@@ -507,7 +520,7 @@ render();renderSaved();renderFeedback();
 </script>
 
 <script>
-// v6.0.0 account and profile layer
+// v6.1.0 account and profile layer
 const SUPABASE_URL = 'https://woqdoronypyrofcwuhqb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_78jkpSsBti4NXV9OGhIdeQ_6oSLX5Ds';
 let sb = null, activeUser = null, profileAvatarUrl = '';
@@ -560,7 +573,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.0.0 受験・採点・復習モード
+// v6.1.0 受験・採点・復習モード
 (()=>{
  const $e=id=>document.getElementById(id);
  let examQuestions=[],examAnswers={},examIndex=0,examTimer=null,examSeconds=0,examFinished=false,examWrongOnly=false,examScoreData=null;
@@ -637,6 +650,14 @@ initAccount().catch(e=>accountMessage(e.message,true));
   return a===k || (!!opt && (norm(opt.key)===k||norm(opt.label)===k)) ||
          (!!expectedOpt && !!opt && norm(expectedOpt.key)===norm(opt.key));
  }
+ function fillScore(q,answer){
+  const expected=Array.isArray(q.answer)?q.answer.map(x=>String(x??'')):[String(q.answer??'')];
+  const actual=Array.isArray(answer)?answer:[String(answer??'')];
+  if(expected.length<=1){const ok=answerIsCorrect(q,actual[0]);return {earned:ok?(Number(q.points)||0):0,allCorrect:ok};}
+  const per=(Number(q.points)||0)/expected.length;let earned=0,correct=0;
+  expected.forEach((v,i)=>{if(norm(actual[i])===norm(v)){earned+=per;correct++;}});
+  return {earned,allCorrect:correct===expected.length};
+ }
  function startExam(onlyWrong=false){
   if(!questions.length){alert('受験する問題がありません。先に問題を作成してください。');return;}
   examQuestions=onlyWrong&&examScoreData?examScoreData.items.filter(x=>x.correct===false).map(x=>x.q):questions.slice();
@@ -682,6 +703,9 @@ initAccount().catch(e=>accountMessage(e.message,true));
     row.querySelector('span').textContent=v;area.append(row);
    });
    area.querySelectorAll('[data-up],[data-down]').forEach(b=>b.onclick=()=>{const a=arr.slice(),i=Number(b.dataset.up??b.dataset.down),j=b.dataset.up!==undefined?i-1:i+1;[a[i],a[j]]=[a[j],a[i]];examAnswers[q.id]=a;renderExamQuestion();});
+  }else if(type==='fill'&&Array.isArray(q.answer)&&q.answer.length>1){
+   const values=Array.isArray(ans)?ans:[];
+   q.answer.forEach((_,i)=>{const wrap=document.createElement('label');wrap.textContent=`空欄${i+1}`;wrap.style.display='block';wrap.style.marginBottom='8px';const input=document.createElement('input');input.className='exam-input';input.style.width='100%';input.style.padding='12px';input.style.borderRadius='10px';input.style.border='1px solid var(--line)';input.placeholder=`空欄${i+1}の答え`;input.value=values[i]||'';input.oninput=()=>{const next=Array.isArray(examAnswers[q.id])?examAnswers[q.id].slice():[];next[i]=input.value;examAnswers[q.id]=next;updateExamNav();};wrap.append(input);area.append(wrap);});
   }else{
    const input=document.createElement(type==='text'?'textarea':'input');input.className='exam-input';input.style.width='100%';input.style.padding='12px';input.style.borderRadius='10px';input.style.border='1px solid var(--line)';
    if(type==='number')input.type='number';else input.rows=4;
@@ -690,11 +714,14 @@ initAccount().catch(e=>accountMessage(e.message,true));
   }
   $('examLiveFeedback').classList.add('hidden');
   if($('examFeedbackMode').value==='after' && Object.hasOwn(examAnswers,q.id)){
-   const result=answerIsCorrect(q,examAnswers[q.id]);
-   if(result!==null){
-    const qNow=examQuestions[examIndex];
-    $('examLiveFeedback').innerHTML=`<strong>${result?'正解！':'不正解'}</strong><div>正解：${esc(qNow.answer||'未設定')}</div>${qNow.explanation?`<div style="margin-top:6px">${esc(qNow.explanation)}</div>`:''}`;
+   const qNow=examQuestions[examIndex];
+   if(type==='fill'&&Array.isArray(qNow.answer)&&qNow.answer.length>1){
+    const g=fillScore(qNow,examAnswers[qNow.id]);
+    $('examLiveFeedback').innerHTML=`<strong>${g.allCorrect?'正解！':`部分点：${g.earned}/${g.total||qNow.points||0}点`}</strong><div>正解：${esc(qNow.answer.join(' ／ '))}</div>${qNow.explanation?`<div style="margin-top:6px">${esc(qNow.explanation)}</div>`:''}`;
     $('examLiveFeedback').classList.remove('hidden');
+   }else{
+    const result=answerIsCorrect(q,examAnswers[q.id]);
+    if(result!==null){$('examLiveFeedback').innerHTML=`<strong>${result?'正解！':'不正解'}</strong><div>正解：${esc(qNow.answer||'未設定')}</div>${qNow.explanation?`<div style="margin-top:6px">${esc(qNow.explanation)}</div>`:''}`;$('examLiveFeedback').classList.remove('hidden');}
    }
   }
   $('examPrevBtn').disabled=examIndex===0;$('examNextBtn').textContent=examIndex===examQuestions.length-1?'問題一覧の最後':'次の問題';
@@ -713,6 +740,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
   clearInterval(examTimer);examFinished=true;
   let score=0,max=examQuestions.reduce((a,q)=>a+(Number(q.points)||0),0),earned=0,autoCount=0,manualCount=0;
   const items=examQuestions.map(q=>{
+   if(typeOf(q)==='fill'&&Array.isArray(q.answer)&&q.answer.length>1){const g=fillScore(q,examAnswers[q.id]);autoCount++;earned+=g.earned;return {q,answer:examAnswers[q.id]??[],correct:g.allCorrect,earned:g.earned};}
    const result=answerIsCorrect(q,examAnswers[q.id]);
    if(result===null){manualCount++;return {q,answer:examAnswers[q.id]??'',correct:null,earned:0};}
    autoCount++;const got=result?(Number(q.points)||0):0;earned+=got;return {q,answer:examAnswers[q.id]??'',correct:result,earned:got};
@@ -725,7 +753,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
   $('examReviewList').innerHTML=items.map((x,i)=>{
    const status=x.correct===null?'自己採点が必要':x.correct?'正解':'不正解';
    const answer=Array.isArray(x.answer)?x.answer.join('、'):x.answer;
-   return `<div class="exam-review-item"><strong>第${i+1}問：${status}（${x.earned}/${x.q.points||0}点）</strong><p>${esc(x.q.question||'')}</p><p class="exam-small">あなたの回答：${esc(answer||'未回答')}</p><p>正解：${esc(x.q.answer||'未設定')}</p>${x.q.explanation?`<div class="exam-feedback">${esc(x.q.explanation)}</div>`:''}${x.correct===null?`<button class="secondary small" data-selfmark="${i}">正解として採点</button> <button class="secondary small" data-selfwrong="${i}">不正解として採点</button>`:''}</div>`;
+   return `<div class="exam-review-item"><strong>第${i+1}問：${status}（${x.earned}/${x.q.points||0}点）</strong><p>${esc(x.q.question||'')}</p><p class="exam-small">あなたの回答：${esc(answer||'未回答')}</p><p>正解：${esc(Array.isArray(x.q.answer)?x.q.answer.join(' ／ '):(x.q.answer||'未設定'))}</p>${x.q.explanation?`<div class="exam-feedback">${esc(x.q.explanation)}</div>`:''}${x.correct===null?`<button class="secondary small" data-selfmark="${i}">正解として採点</button> <button class="secondary small" data-selfwrong="${i}">不正解として採点</button>`:''}</div>`;
   }).join('');
   $('examReviewList').querySelectorAll('[data-selfmark],[data-selfwrong]').forEach(b=>b.onclick=()=>{
    const i=Number(b.dataset.selfmark??b.dataset.selfwrong),x=examScoreData.items[i],ok=b.dataset.selfmark!==undefined;
@@ -760,7 +788,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.0.0 test sharing
+// v6.1.0 test sharing
 (()=>{
  const $s=id=>document.getElementById(id);
  let loadedShare=null;
