@@ -7,7 +7,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>テスト問題ジェネレーター</title>
 <style>
-:root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dfe5ef;--accent:#4057d6;--accent2:#edf0ff;--danger:#b42318;--good:#087443;--shadow:0 8px 28px rgba(24,39,75,.07)}
+ :root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#687386;--line:#dfe5ef;--accent:#4057d6;--accent2:#edf0ff;--danger:#b42318;--good:#087443;--shadow:0 8px 28px rgba(24,39,75,.07);--primary:var(--accent);--soft:var(--accent2);color-scheme:light}
+:root[data-theme="dark"]{--bg:#101522;--panel:#1b2434;--ink:#e8edf7;--muted:#a4afc2;--line:#354156;--accent:#91a4ff;--accent2:#293653;--danger:#ff9b91;--good:#71d6a5;--shadow:0 8px 28px rgba(0,0,0,.25);color-scheme:dark}
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{--bg:#101522;--panel:#1b2434;--ink:#e8edf7;--muted:#a4afc2;--line:#354156;--accent:#91a4ff;--accent2:#293653;--danger:#ff9b91;--good:#71d6a5;--shadow:0 8px 28px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="system"]{color-scheme:light dark}
+:root[data-theme="dark"] body,:root[data-theme="system"] body{background:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] header{background:#0c1220}
+@media(prefers-color-scheme:dark){:root[data-theme="system"] header{background:#0c1220}}
+:root[data-theme="dark"] .qcard,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,:root[data-theme="dark"] .exam-result-card,:root[data-theme="dark"] .share-card,:root[data-theme="system"] .qcard,:root[data-theme="system"] input,:root[data-theme="system"] select,:root[data-theme="system"] textarea,:root[data-theme="system"] .exam-result-card,:root[data-theme="system"] .share-card{background:var(--panel);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .answer,:root[data-theme="dark"] .notice,:root[data-theme="dark"] .pill,:root[data-theme="dark"] .exam-feedback,:root[data-theme="system"] .answer,:root[data-theme="system"] .notice,:root[data-theme="system"] .pill,:root[data-theme="system"] .exam-feedback{background:var(--accent2);color:var(--ink)}
+:root[data-theme="dark"] label,:root[data-theme="dark"] .menu-link,:root[data-theme="system"] label,:root[data-theme="system"] .menu-link{color:var(--ink)}
+:root[data-theme="dark"] button.secondary,:root[data-theme="dark"] .filebtn.secondary{background:#303c52;color:#e8edf7}
+@media(prefers-color-scheme:dark){:root[data-theme="system"] button.secondary,:root[data-theme="system"] .filebtn.secondary{background:#303c52;color:#e8edf7}}
+:root[data-theme="dark"] .exam-nav-grid button.answered,:root[data-theme="system"] .exam-nav-grid button.answered{background:#174b39;color:#c5f5dc;border-color:#287b5b}
+@media(prefers-color-scheme:light){:root[data-theme="system"]{color-scheme:light}}
+
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:#172044;color:#fff;padding:22px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 header h1{font-size:22px;margin:0;letter-spacing:.04em}header p{margin:3px 0 0;color:#cbd3f7;font-size:13px}
@@ -94,7 +108,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.2.1</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.3.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -220,6 +234,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <section class="panel" id="settingsPanel">
 <h2>表示・操作設定</h2>
 <p class="muted">各メニューは独立した画面として開きます。画面を切り替えても、編集中のテストは保持されます。</p>
+<h3>テーマ</h3>
+<label for="themeMode">画面の外観</label>
+<select id="themeMode"><option value="system">システム設定に準拠</option><option value="light">ライトモード</option><option value="dark">ダークモード</option></select>
+<p class="muted">システム準拠では、端末・ブラウザの外観設定に合わせて自動で切り替わります。</p>
 <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
 <h3>試験終了時の音</h3>
 <label><input type="checkbox" id="soundEnabled" checked style="width:auto"> 終了時に音を鳴らす</label>
@@ -255,7 +273,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
     <div class="exam-feedback hidden" id="examLiveFeedback"></div>
     <div class="exam-actions">
      <button class="secondary" id="examPrevBtn">前の問題</button>
-     <button id="examNextBtn">次の問題</button>
+     <button id="examGradeBtn">答え合わせ</button>
+     <button id="examNextBtn" disabled>次の問題</button>
     </div>
    </div>
    <aside class="exam-result-card">
@@ -345,11 +364,21 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v6.2.1｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v6.3.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
+// テーマ設定：ユーザーの選択を保存し、systemはOS/ブラウザ設定に追従
+(()=>{
+ const key='tg_theme_mode',root=document.documentElement,select=$('themeMode');
+ const apply=mode=>{const safe=['system','light','dark'].includes(mode)?mode:'system';root.dataset.theme=safe;if(select)select.value=safe;};
+ let saved='system';try{saved=localStorage.getItem(key)||'system';}catch(e){}
+ apply(saved);
+ if(select){select.value=saved;select.addEventListener('change',()=>{apply(select.value);try{localStorage.setItem(key,select.value);}catch(e){}});}
+ const media=window.matchMedia?.('(prefers-color-scheme: dark)');
+ media?.addEventListener?.('change',()=>{if((select?.value||saved)==='system')apply('system');});
+})();
 let questions=[],currentId=null,showAnswers=false;const revealedAnswerIds=new Set();
 const fields=['testTitle','subject','grade','scope','count','duration','total','difficulty','instructions'];
 const uid=()=>crypto.randomUUID?crypto.randomUUID():('q-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
@@ -388,17 +417,43 @@ function editQuestion(id){
  $('eSave').onclick=()=>{Object.assign(q,{type:$('eType').value,question:$('eQuestion').value,choices:$('eChoices').value,answer:$('eAnswer').value,explanation:$('eExplanation').value,points:Number($('ePoints').value)||0});form.remove();render();};
  $('eCancel').onclick=()=>form.remove();
 }
+function removeLineContinuationBackslashes(source){
+ // JSON文字列の外側にあり、行末に置かれた単独の\だけを除去する。
+ // 文字列内の\や\\、\nなどのエスケープは変更しない。
+ let out='',inString=false,escaped=false;
+ for(let i=0;i<source.length;i++){
+  const c=source[i];
+  if(inString){out+=c;if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')inString=false;continue;}
+  if(c==='"'){inString=true;out+=c;continue;}
+  if(c==='\\'){
+   let j=i+1;while(j<source.length&&(source[j]===' '||source[j]==='\t'))j++;
+   if(j===source.length||source[j]==='\n'||source[j]==='\r') {i=j-1;continue;}
+  }
+  out+=c;
+ }
+ return out;
+}
 function parseJsonPayload(raw){
  let source=String(raw??'').replace(/^\uFEFF/,'').trim();
  if(!source)throw new Error('JSONが空です。');
  source=source.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
  const decoder=document.createElement('textarea');decoder.innerHTML=source;source=decoder.value.trim();
  source=source.replace(/&#x20;/gi,' ').replace(/&#32;/gi,' ');
- source=source.replace(/^\s*\\(?=\s*[\[{])/,'').replace(/([\[, ]\s*)\\(?=\s*[\[{])/g,'$1');
+ source=removeLineContinuationBackslashes(source);
+ source=source.replace(/^\s*\\(?=\s*[\[{])/,'');
  try{return JSON.parse(source);}catch(firstError){
-  const start=source.search(/[\[{]/);if(start>=0){const open=source[start],close=open==='['?']':'}';let depth=0,inString=false,escaped=false;
-   for(let i=start;i<source.length;i++){const c=source[i];if(inString){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')inString=false;continue;}if(c==='"'){inString=true;continue;}if(c===open)depth++;if(c===close&&--depth===0)return JSON.parse(source.slice(start,i+1));}
-  }throw firstError;
+  const start=source.search(/[\[{]/);
+  if(start>=0){
+   let depth=0,inString=false,escaped=false;
+   for(let i=start;i<source.length;i++){
+    const c=source[i];
+    if(inString){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')inString=false;continue;}
+    if(c==='"'){inString=true;continue;}
+    if(c==='['||c==='{')depth++;
+    else if(c===']'||c==='}') {depth--;if(depth===0){const candidate=source.slice(start,i+1);try{return JSON.parse(candidate);}catch(e){throw e;}}}
+   }
+  }
+  throw firstError;
  }
 }
 function makePrompt(){
@@ -578,7 +633,7 @@ render();renderSaved();renderFeedback();
 </script>
 
 <script>
-// v6.2.1 account and profile layer
+// v6.3.0 account and profile layer
 const SUPABASE_URL = 'https://woqdoronypyrofcwuhqb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_78jkpSsBti4NXV9OGhIdeQ_6oSLX5Ds';
 let sb = null, activeUser = null, profileAvatarUrl = '';
@@ -632,10 +687,10 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.2.1 受験・採点・復習モード
+// v6.3.0 受験・採点・復習モード
 (()=>{
  const $e=id=>document.getElementById(id);
- let examQuestions=[],examAnswers={},examIndex=0,examTimer=null,examSeconds=0,examFinished=false,examWrongOnly=false,examScoreData=null;
+ let examQuestions=[],examAnswers={},examIndex=0,examTimer=null,examSeconds=0,examFinished=false,examWrongOnly=false,examScoreData=null,examGraded=new Set(),examGradeResults={};
  const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').replace(/[。、．，,]/g,'').toLowerCase();
  function splitChoices(raw){
   if(Array.isArray(raw)) return raw.map((x,i)=>({key:String.fromCharCode(65+i),label:String(x)}));
@@ -721,7 +776,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
   if(!questions.length){alert('受験する問題がありません。先に問題を作成してください。');return;}
   examQuestions=onlyWrong&&examScoreData?examScoreData.items.filter(x=>x.correct===false).map(x=>x.q):questions.slice();
   if(!examQuestions.length){alert('間違えた問題はありません。');return;}
-  examWrongOnly=onlyWrong;examAnswers={};examIndex=0;examFinished=false;
+  examWrongOnly=onlyWrong;examAnswers={};examIndex=0;examFinished=false;examGraded=new Set();examGradeResults={};
   $('examStartView').classList.add('hidden');$('examResultView').classList.add('hidden');$('examTakeView').classList.remove('hidden');
   $('examTitleLabel').textContent=$('testTitle').value||'テスト';
   const useTime=$e('examTimeMode').value!=='none';
@@ -731,7 +786,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
  }
  function clock(){$e('examClock').textContent=examSeconds?`${String(Math.floor(examSeconds/60)).padStart(2,'0')}:${String(examSeconds%60).padStart(2,'0')}`:'時間制限なし';}
  function renderExamQuestion(){
-  const q=examQuestions[examIndex],type=typeOf(q),ans=examAnswers[q.id];
+  const q=examQuestions[examIndex],type=typeOf(q),ans=examAnswers[q.id],isGraded=examGraded.has(q.id);
   $('examQuestionNumber').textContent=`第${examIndex+1}問 / 全${examQuestions.length}問 ・ ${q.points||0}点`;
   $('examCountLabel').textContent=`${Object.keys(examAnswers).length} / ${examQuestions.length}問 回答済み`;
   $('examQuestionText').textContent=q.question||'';
@@ -772,19 +827,33 @@ initAccount().catch(e=>accountMessage(e.message,true));
    input.value=ans||'';input.oninput=()=>{examAnswers[q.id]=input.value;updateExamNav();};area.append(input);
   }
   $('examLiveFeedback').classList.add('hidden');
-  if($('examFeedbackMode').value==='after' && Object.hasOwn(examAnswers,q.id)){
-   const qNow=examQuestions[examIndex];
-   if(type==='fill'&&Array.isArray(qNow.answer)&&qNow.answer.length>1){
-    const g=fillScore(qNow,examAnswers[qNow.id]);
-    $('examLiveFeedback').innerHTML=`<strong>${g.allCorrect?'正解！':`部分点：${g.earned}/${g.total||qNow.points||0}点`}</strong><div>正解：${esc(qNow.answer.join(' ／ '))}</div>${qNow.explanation?`<div style="margin-top:6px">${esc(qNow.explanation)}</div>`:''}`;
+  if(isGraded){
+   area.querySelectorAll('input,textarea,button').forEach(el=>el.disabled=true);
+   const result=examGradeResults[q.id];
+   if(result){
+    const answerText=Array.isArray(q.answer)?q.answer.join(' ／ '):(q.answer||'未設定');
+    const explanation=$('examFeedbackMode').value==='after'&&q.explanation?`<div style="margin-top:6px">${esc(q.explanation)}</div>`:'';
+    $('examLiveFeedback').innerHTML=`<strong>${esc(result.label)}</strong><div>正解：${esc(answerText)}</div>${explanation}`;
     $('examLiveFeedback').classList.remove('hidden');
-   }else{
-    const result=answerIsCorrect(q,examAnswers[q.id]);
-    if(result!==null){$('examLiveFeedback').innerHTML=`<strong>${result?'正解！':'不正解'}</strong><div>正解：${esc(qNow.answer||'未設定')}</div>${qNow.explanation?`<div style="margin-top:6px">${esc(qNow.explanation)}</div>`:''}`;$('examLiveFeedback').classList.remove('hidden');}
    }
   }
+  $('examGradeBtn').disabled=isGraded;
+  $('examGradeBtn').textContent=isGraded?'答え合わせ済み':'答え合わせ';
+  $('examNextBtn').disabled=!isGraded;
+  $('examNextBtn').textContent=examIndex===examQuestions.length-1?'テストを終了して採点':'次の問題';
   $('examPrevBtn').disabled=examIndex===0;$('examNextBtn').textContent=examIndex===examQuestions.length-1?'問題一覧の最後':'次の問題';
   updateExamNav();
+ }
+ function gradeCurrentQuestion(){
+  const q=examQuestions[examIndex];if(!q||examGraded.has(q.id))return;
+  const answer=examAnswers[q.id];let result=null,label='';
+  if(typeOf(q)==='fill'&&Array.isArray(q.answer)&&q.answer.length>1){
+   const score=fillScore(q,answer);result=score.allCorrect;label=score.allCorrect?'正解！':score.earned>0?`部分点：${score.earned}/${Number(q.points)||0}点`:'不正解';
+  }else{
+   result=answerIsCorrect(q,answer);
+   label=result===null?'自己採点が必要':result?'正解！':'不正解';
+  }
+  examGraded.add(q.id);examGradeResults[q.id]={result,label};renderExamQuestion();
  }
  function updateExamNav(){
   $('examNavGrid').innerHTML=examQuestions.map((q,i)=>`<button type="button" class="${Object.hasOwn(examAnswers,q.id)?'answered':''} ${i===examIndex?'current':''}" data-jump="${i}">${i+1}</button>`).join('');
@@ -832,7 +901,8 @@ initAccount().catch(e=>accountMessage(e.message,true));
  $('startExamBtn').onclick=()=>{showPage('exam');$('examReadyInfo').textContent=`${questions.length}問・${points()}点。未設定の正解がある問題は採点できない場合があります。`;};
  $('beginExamBtn').onclick=()=>startExam(false);
  $('examPrevBtn').onclick=()=>{if(examIndex>0){examIndex--;renderExamQuestion();}};
- $('examNextBtn').onclick=()=>{if(examIndex<examQuestions.length-1){examIndex++;renderExamQuestion();}else{$('examNavGrid').scrollIntoView({behavior:'smooth',block:'center'});}};
+ $('examGradeBtn').onclick=gradeCurrentQuestion;
+ $('examNextBtn').onclick=()=>{if(!examGraded.has(examQuestions[examIndex]?.id))return;if(examIndex<examQuestions.length-1){examIndex++;renderExamQuestion();}else finishExam(false);};
  $('finishExamBtn').onclick=()=>finishExam(false);
  $('retryWrongBtn').onclick=()=>startExam(true);
  $('retryAllBtn').onclick=()=>startExam(false);
@@ -847,7 +917,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.2.1 test sharing
+// v6.3.0 test sharing
 (()=>{
  const $s=id=>document.getElementById(id);
  let loadedShare=null;
