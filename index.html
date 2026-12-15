@@ -108,7 +108,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </style>
 </head>
 <body>
-<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.3.0</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
+<header><div><h1>テスト問題ジェネレーター <span style="font-size:12px;color:#aebaff">v6.3.1</span></h1><p>テスト作成・編集・保存・出力をまとめたワークスペース</p></div><div class="header-account"><button id="headerProfileBtn" class="profile-chip" type="button"><img id="headerAvatar" alt="プロフィール" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23dfe5ef'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2395a1b5'/%3E%3Cpath d='M13 76c3-18 13-27 27-27s24 9 27 27' fill='%2395a1b5'/%3E%3C/svg%3E"><span id="headerUserName">ログイン</span></button></div></header>
 <main>
 <div class="toolbar no-print">
 <button id="newBtn">＋ 新しいテスト</button>
@@ -364,7 +364,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 </div>
 </div>
 </div>
-<footer>テスト問題ジェネレーター v6.3.0｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
+<footer>テスト問題ジェネレーター v6.3.1｜この試作版はブラウザ内で動作します。保存データは基本的にこの端末・このブラウザ内に保存されます。AIとの自動通信は未接続です。</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -633,7 +633,7 @@ render();renderSaved();renderFeedback();
 </script>
 
 <script>
-// v6.3.0 account and profile layer
+// v6.3.1 account and profile layer
 const SUPABASE_URL = 'https://woqdoronypyrofcwuhqb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_78jkpSsBti4NXV9OGhIdeQ_6oSLX5Ds';
 let sb = null, activeUser = null, profileAvatarUrl = '';
@@ -687,7 +687,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.3.0 受験・採点・復習モード
+// v6.3.1 受験・採点・復習モード
 (()=>{
  const $e=id=>document.getElementById(id);
  let examQuestions=[],examAnswers={},examIndex=0,examTimer=null,examSeconds=0,examFinished=false,examWrongOnly=false,examScoreData=null,examGraded=new Set(),examGradeResults={};
@@ -755,7 +755,14 @@ initAccount().catch(e=>accountMessage(e.message,true));
   }
   const a=norm(answer),k=norm(key);
   if(typeOf(q)==='number'){
-   const n1=Number(String(answer).replace(/,/g,'')),n2=Number(String(key).replace(/,/g,''));
+   // 数値欄の回答は「50」、正解欄は「50 mL」のように単位付きで
+   // 保存されることがあるため、文字列全体を Number() に渡さず数値部分を比較する。
+   const extractNumber=value=>{
+    const normalized=String(value??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/，/g,',').replace(/．/g,'.').replace(/−/g,'-').replace(/,/g,'');
+    const match=normalized.match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+    return match?Number(match[0]):NaN;
+   };
+   const n1=extractNumber(answer),n2=extractNumber(key);
    return Number.isFinite(n1)&&Number.isFinite(n2)&&Math.abs(n1-n2)<1e-9;
   }
   const opts=splitChoices(q.choices);
@@ -917,7 +924,7 @@ initAccount().catch(e=>accountMessage(e.message,true));
 
 
 <script>
-// v6.3.0 test sharing
+// v6.3.1 test sharing
 (()=>{
  const $s=id=>document.getElementById(id);
  let loadedShare=null;
